@@ -13,6 +13,7 @@ import {
   NOTE_MAX,
   SPOONS,
   applyDoseChange,
+  applyScheduleFix,
   buildDoseSchedule,
   canStep,
   canTurnOff,
@@ -53,13 +54,16 @@ export interface DoseChangeViewProps {
   /** Called after a (pretend, in a demo) successful save. */
   onSaved: () => void;
   nowIso: () => string;
+  /** "แก้วิธีกินที่ใส่ผิด": the schedule was typed wrongly from the start. No reason, no history entry, the stock is not recounted. */
+  fix?: boolean;
 }
 
 const PERIOD_ICON: Record<Period, (p: { size?: number }) => JSX.Element> = { morning: MorningIcon, noon: NoonIcon, evening: EveningIcon, bedtime: NightIcon };
 const TIMINGS: readonly Meal[] = ['before', 'with', 'after'];
 export const SAVED_TEXT = 'บันทึกวิธีกินใหม่แล้ว';
+export const FIX_SAVED_TEXT = 'แก้วิธีกินแล้ว';
 
-export function DoseChangeView({ root, id, today, demo, persist, backHref, onSaved, nowIso }: DoseChangeViewProps) {
+export function DoseChangeView({ root, id, today, demo, persist, backHref, onSaved, nowIso, fix = false }: DoseChangeViewProps) {
   const info = useMemo(() => buildMedDetail(root, id, today), [root, id, today]);
   const asg = root.assignments.find((x) => x.id === id);
   const med = asg ? root.medications.find((x) => x.id === asg.medicationId) : undefined;
@@ -86,7 +90,7 @@ export function DoseChangeView({ root, id, today, demo, persist, backHref, onSav
         </a>
       )}
       <img className={detail.headIcon} src={iconUrl('adjust-dose')} alt="" />
-      <h1 className={detail.title}>เปลี่ยนวิธีกิน</h1>
+      <h1 className={detail.title}>{fix ? 'แก้วิธีกินที่ใส่ผิด' : 'เปลี่ยนวิธีกิน'}</h1>
     </header>
   );
   const demoBar = demo && (
@@ -100,7 +104,7 @@ export function DoseChangeView({ root, id, today, demo, persist, backHref, onSav
       <div className={detail.cardHead}>
         <img className={detail.cardIcon} src={iconUrl('adjust-dose')} alt="" />
         <h2 id="dc-med" className={detail.cardTitle}>
-          ยาที่กำลังปรับ
+          {fix ? 'ยาที่กำลังแก้' : 'ยาที่กำลังปรับ'}
         </h2>
       </div>
       <div className={detail.infoBody}>
@@ -152,7 +156,7 @@ export function DoseChangeView({ root, id, today, demo, persist, backHref, onSav
   const origAlt = original.days.kind === 'alt' ? original.days : null;
 
   const save = (): void => {
-    const made = applyDoseChange(root, id, buildDoseSchedule(draft), reason, note, today, nowIso());
+    const made = fix ? applyScheduleFix(root, id, buildDoseSchedule(draft)) : applyDoseChange(root, id, buildDoseSchedule(draft), reason, note, today, nowIso());
     if (!made.ok) {
       setSaveError(made.error);
       return;
@@ -178,10 +182,16 @@ export function DoseChangeView({ root, id, today, demo, persist, backHref, onSav
           <div className={detail.cardHead}>
             <img className={detail.cardIcon} src={iconUrl('prepare-meds')} alt="" />
             <h2 id="dc-meals" className={detail.cardTitle}>
-              วิธีกินใหม่
+              {fix ? 'วิธีกินที่ถูกต้อง' : 'วิธีกินใหม่'}
             </h2>
           </div>
           <div className={styles.cardBody}>
+            {fix && (
+              <p className={styles.cannot}>
+                <InfoIcon />
+                <span>ใช้เมื่อใส่ผิดตั้งแต่แรก การแก้นี้ไม่ลงในประวัติการใช้ยา ถ้าหมอสั่งเปลี่ยน ให้ใช้ "เปลี่ยนวิธีกิน (หมอสั่งใหม่)"</span>
+              </p>
+            )}
             <p className={detail.sub}>{tube ? 'เปิด/ปิดช่วงเวลา · ทาหรือหยอดตามฉลาก ไม่ตัดสต็อกให้เอง' : 'เปิด/ปิดช่วงเวลาที่ต้องกิน (เหลืออย่างน้อย 1 ช่วง)'}</p>
             <div className={styles.tiles} role="group" aria-label="ช่วงเวลาที่กิน">
               {PERIODS.map((p) => {
@@ -246,7 +256,8 @@ export function DoseChangeView({ root, id, today, demo, persist, backHref, onSav
           </ul>
         </section>
 
-        {/* ----- why ----- */}
+        {/* ----- why (not asked when fixing a mistake) ----- */}
+        {!fix && (
         <section className={detail.card} aria-labelledby="dc-why">
           <div className={detail.cardHead}>
             <img className={detail.cardIcon} src={iconUrl('history')} alt="" />
@@ -277,6 +288,7 @@ export function DoseChangeView({ root, id, today, demo, persist, backHref, onSav
             </p>
           </div>
         </section>
+        )}
 
         {/* ----- summary (only when something changed) ----- */}
         {summary && (
@@ -296,6 +308,11 @@ export function DoseChangeView({ root, id, today, demo, persist, backHref, onSav
                 <span className={styles.sumLabel}>วิธีกินใหม่</span>
                 <span className={`${styles.sumText} ${styles.sumNew}`}>{summary.newLine}</span>
               </li>
+              {fix ? (
+              <li className={styles.sumRow}>
+                <span className={detail.sub}>ไม่ลงในประวัติการใช้ยา · จำนวนวันที่เหลือคำนวณใหม่จากวิธีกินที่ถูกต้อง</span>
+              </li>
+              ) : (<>
               <li className={`${styles.sumRow} ${styles.sumStock}`}>
                 <span className={styles.sumStockText}>
                   <strong className={styles.sumBold}>{summary.stockLine}</strong>
@@ -312,6 +329,7 @@ export function DoseChangeView({ root, id, today, demo, persist, backHref, onSav
               <li className={styles.sumRow}>
                 <span className={detail.sub}>{summary.effectiveLine}</span>
               </li>
+              </>)}
             </ul>
           </section>
         )}

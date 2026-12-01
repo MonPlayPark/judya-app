@@ -121,8 +121,19 @@ describe('buildOrderLines - house medicines and sell units', () => {
     const l = lineOf(copy(), 'med:m1')!; // newest price: แผง x 10 -> 37 pills = 4 strips
     expect(l).toMatchObject({ sellUnit: 'แผง', perSellUnit: 10, qtyOrdered: 4 });
   });
-  it('no price anywhere: starts in the medicine unit', () => {
-    expect(lineOf(copy(), 'med:m2')).toMatchObject({ sellUnit: 'แคปซูล', perSellUnit: 1, qtyOrdered: 23 });
+  it('no price anywhere: starts in the pack the owner typed (box of 30), rounded up', () => {
+    expect(lineOf(copy(), 'med:m2')).toMatchObject({ sellUnit: 'กล่อง', perSellUnit: 30, qtyOrdered: 1 });
+  });
+  it('no price anywhere: a strip pack starts in แผง, a bottle in ขวด, a sachet box in กล่อง, no pack in the medicine unit', () => {
+    const r = copy();
+    const m = r.medications.find((x) => x.id === 'm2');
+    if (!m) throw new Error('m2');
+    m.pack = { type: 'strip', perStrip: 10 };
+    expect(lineOf(r, 'med:m2')).toMatchObject({ sellUnit: 'แผง', perSellUnit: 10, qtyOrdered: 3 });
+    m.pack = { type: 'bottle', perBottle: 100 };
+    expect(lineOf(r, 'med:m2')).toMatchObject({ sellUnit: 'ขวด', perSellUnit: 100, qtyOrdered: 1 });
+    m.pack = { type: 'none' };
+    expect(lineOf(r, 'med:m2')).toMatchObject({ sellUnit: 'แคปซูล', perSellUnit: 1, qtyOrdered: 23 });
   });
   it('sellUnitsFor rounds up, never below 1 when something is needed', () => {
     expect(sellUnitsFor(37, 10)).toBe(4);

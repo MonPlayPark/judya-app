@@ -214,10 +214,11 @@ describe('the price sheet', () => {
 });
 
 describe('no shop at all', () => {
-  it('a big "เพิ่มร้านแรก" button opens the shop form of 11.3a; copy and LINE still work and the message has no delivery line', async () => {
+  it('a big "เพิ่มร้านแรก" button opens the shop form of 11.3a; copy and LINE still work and the message holds the typed address', async () => {
     demo('normal', '&recipient=full');
     expect(screen.getByText('ยังไม่มีร้านค้า')).toBeInTheDocument();
-    expect(preview()).not.toMatch(/\nส่ง |มารับเอง/);
+    expect(preview()).toContain('\nส่ง บ้านเลขที่ 99'); // no shop yet: the typed address goes in (owner request 1 ธ.ค. 2569)
+    expect(preview()).not.toContain('มารับเอง');
     press('คัดลอกข้อความ');
     await waitFor(() => expect(writeText).toHaveBeenCalledWith(preview()));
     const open = vi.spyOn(window, 'open').mockReturnValue(null);

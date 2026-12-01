@@ -10,27 +10,28 @@ import type { Root } from '../../domain/v3/schema';
 import { loadRoot, saveRoot } from '../../domain/v3/storage';
 import { openRoot, saveErrorText, useBangkokToday, type HomePageProps, type Loaded } from './HomeV3Page';
 import { ProblemV3 } from './ProblemV3';
-import { DoseChangeView, SAVED_TEXT, type DoseChangeViewProps } from './DoseChangeV3';
+import { DoseChangeView, FIX_SAVED_TEXT, SAVED_TEXT, type DoseChangeViewProps } from './DoseChangeV3';
 
 export function DoseChangeV3Route({ id, ...props }: HomePageProps & { id: string }) {
   const { query } = useRoute();
   const demo = query.get('demo');
-  return isMedsDemoName(demo) ? <DemoDose key={`${demo}/${id}`} name={demo} id={id} /> : <LiveDose key={`live/${id}`} id={id} {...props} />;
+  const fix = query.get('fix') === '1'; // "แก้วิธีกินที่ใส่ผิด": no history entry
+  return isMedsDemoName(demo) ? <DemoDose key={`${demo}/${id}/${fix}`} name={demo} id={id} fix={fix} /> : <LiveDose key={`live/${id}/${fix}`} id={id} fix={fix} {...props} />;
 }
 
-const leave = (to: string): void => {
-  setFlash(SAVED_TEXT);
+const leave = (to: string, fix: boolean): void => {
+  setFlash(fix ? FIX_SAVED_TEXT : SAVED_TEXT);
   window.location.hash = to;
 };
 
-function DemoDose({ name, id }: { name: MedsDemoName; id: string }) {
+function DemoDose({ name, id, fix }: { name: MedsDemoName; id: string; fix: boolean }) {
   const [root] = useState<Root>(() => medsDemoRoot(name));
   const back = `#/n/meds/${encodeURIComponent(id)}?demo=${name}`;
   // no persist: a demo saves nothing
-  return <DoseChangeView root={root} id={id} today={DEMO_TODAY} demo backHref={back} onSaved={() => leave(back)} nowIso={() => `${DEMO_TODAY}T09:00:00+07:00`} />;
+  return <DoseChangeView root={root} id={id} today={DEMO_TODAY} demo fix={fix} backHref={back} onSaved={() => leave(back, fix)} nowIso={() => `${DEMO_TODAY}T09:00:00+07:00`} />;
 }
 
-function LiveDose({ id, getToday, store }: HomePageProps & { id: string }) {
+function LiveDose({ id, fix, getToday, store }: HomePageProps & { id: string; fix: boolean }) {
   const today = useBangkokToday(getToday);
   const [loaded] = useState<Loaded>(() => openRoot(store === undefined ? loadRoot() : loadRoot(store)));
   if (loaded.kind === 'problem') {
@@ -41,5 +42,5 @@ function LiveDose({ id, getToday, store }: HomePageProps & { id: string }) {
     return result.ok ? { ok: true } : { ok: false, text: saveErrorText(result) };
   };
   const back = `#/n/meds/${encodeURIComponent(id)}`;
-  return <DoseChangeView root={loaded.root} id={id} today={today} demo={false} persist={persist} backHref={back} onSaved={() => leave(back)} nowIso={() => new Date().toISOString()} />;
+  return <DoseChangeView root={loaded.root} id={id} today={today} demo={false} fix={fix} persist={persist} backHref={back} onSaved={() => leave(back, fix)} nowIso={() => new Date().toISOString()} />;
 }

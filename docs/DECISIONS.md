@@ -1303,3 +1303,14 @@ None.
 
 ### Not built
 - No picture, PDF or print; no way to save the edited text; the allergy page is not linked from the summary.
+
+## Owner fixes 1 ธ.ค. 2569 — fix schedule, delete medicine, order unit, address, "ดูข้อความสั่งยา"
+
+Owner reports: (1) a schedule typed wrongly from the start could only be changed as a dose change; (2) no way to delete a medicine; (3) the order page offered a strip medicine in เม็ด; (4) the address typed for the recipient was not in the message; (5) "ดูข้อความสั่งยา" seemed to do nothing. No board for these; built with existing parts.
+
+Decided on my own (please check):
+1. **แก้วิธีกินที่ใส่ผิด**: a new row in the pencil sheet (active meal-schedule medicines only) opens the dose page with `?fix=1`: title "แก้วิธีกินที่ใส่ผิด", no reason card, saves only `assignment.schedule` (`applyScheduleFix`): no MedEvent, the stock is not recounted, so days left are worked out again as if the right schedule had been there since the stock was counted. Flash "แก้วิธีกินแล้ว".
+2. **ลบยานี้**: red button in the pencil sheet, then a confirm sheet ("ลบแล้วกู้คืนไม่ได้ … ถ้าแค่ไม่กินแล้ว ให้กด หยุดยานี้"). `deleteMedication` removes the assignment and its events; the medicine row and its remembered prices go only when nobody else uses that medicine. **Refused when the medicine is on any order** (the order would point to nothing): message tells the owner to use "หยุดยานี้". After delete: back to the list with "ลบยาแล้ว".
+3. **Order start unit** (no remembered price): tablet / capsule start in แผง (strip pack), กล่อง (box pack: strips × per strip), ขวด (bottle); sachets in กล่อง. No pack → the medicine unit as before. A remembered price still wins.
+4. **Address in the message**: shown for a delivery shop **and when no shop is chosen yet**; a pick-up shop still shows "มารับเองค่ะ" instead.
+5. **ดูข้อความสั่งยา**: cause — it scrolled to the card, which is often already on screen (page at the bottom), so nothing moved. Now it centres the message text, puts the focus on it and shows a short blue frame (no animation with reduced motion).

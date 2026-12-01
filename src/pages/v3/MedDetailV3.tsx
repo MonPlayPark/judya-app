@@ -7,13 +7,13 @@ import { KindIcon } from '../../components/v3/KindIcon';
 import { EveningIcon, MorningIcon, NightIcon, NoonIcon } from '../../components/v3/PeriodIcons';
 import { Sheet } from '../../components/v3/Sheet';
 import { ExpiryPart, NumberField, OptionButton, sheetStyles as form } from '../../components/v3/sheetParts';
-import { takeFlash } from '../../components/v3/flash';
+import { setFlash, takeFlash } from '../../components/v3/flash';
 import { PriceCard, PriceSheet } from '../../components/v3/PriceCard';
 import { Toast, useToast } from '../../components/v3/Toast';
 import type { IsoDate } from '../../domain/calc';
 import type { Period } from '../../domain/v3/home';
 import { SIDE_EFFECTS_MAX, setSideEffects } from '../../domain/v3/allergy';
-import { defaultNewId, resumeMedication, stopMedication } from '../../domain/v3/medActions';
+import { DELETE_ERROR_TEXT, defaultNewId, deleteMedication, resumeMedication, stopMedication } from '../../domain/v3/medActions';
 import {
   applyRefill,
   buildMedDetail,
@@ -30,7 +30,7 @@ import { openNewTube } from '../../domain/v3/stock';
 import { avatarUrl, iconUrl } from '../../visual';
 import styles from './MedDetailV3.module.css';
 
-export type DetailSheet = 'refill' | 'stop' | 'resume' | 'history' | 'edit' | 'effects';
+export type DetailSheet = 'refill' | 'stop' | 'resume' | 'history' | 'edit' | 'effects' | 'delete';
 export type Persist = (root: Root) => { ok: true } | { ok: false; text: string };
 
 export interface MedDetailViewProps {
@@ -333,6 +333,18 @@ export function MedDetailView({ root: initialRoot, id, today, demo, persist, lis
                   <ChevronRightIcon />
                 </a>
               </li>
+              {!stopped && root.assignments.find((x) => x.id === id)?.schedule.kind === 'meal' && (
+                <li>
+                  <a className={styles.editRow} href={`${doseHref}${doseHref.includes('?') ? '&' : '?'}fix=1`}>
+                    <img className={styles.editIcon} src={iconUrl('prepare-meds')} alt="" />
+                    <span className={styles.editText}>
+                      <span className={styles.rowTitle}>แก้วิธีกินที่ใส่ผิด</span>
+                      <span className={styles.sub}>เวลา ขนาดที่กิน ที่ใส่ผิดตั้งแต่แรก · ไม่ลงในประวัติการใช้ยา</span>
+                    </span>
+                    <ChevronRightIcon />
+                  </a>
+                </li>
+              )}
               {!stopped && (
                 <li>
                   <a className={styles.editRow} href={doseHref}>
@@ -347,12 +359,31 @@ export function MedDetailView({ root: initialRoot, id, today, demo, persist, lis
               )}
             </ul>
             <div className={form.actions}>
+              <button type="button" className={form.danger} onClick={() => setSheet('delete')}>
+                ลบยานี้
+              </button>
               <button type="button" className={form.cancel} onClick={close}>
                 ปิด
               </button>
             </div>
           </div>
         </Sheet>
+      )}
+      {sheet === 'delete' && (
+        <DeleteSheet
+          name={d.strength ? `${d.name} ${d.strength}` : d.name}
+          personName={d.personName}
+          onClose={close}
+          onConfirm={() => {
+            const made = deleteMedication(root, id);
+            if (!made.ok) return DELETE_ERROR_TEXT[made.error];
+            const res = persist(made.root);
+            if (!res.ok) return res.text;
+            setFlash('ลบยาแล้ว');
+            window.location.hash = listHref;
+            return null;
+          }}
+        />
       )}
       {sheet === 'effects' && <EffectsSheet root={root} id={id} initial={d.sideEffects ?? ''} onClose={close} commit={commit} />}
       {sheet === 'refill' && <RefillSheet root={root} id={id} medName={d.strength ? `${d.name} ${d.strength}` : d.name} today={today} onClose={close} commit={commit} />}
@@ -579,6 +610,33 @@ function EffectsSheet({ root, id, initial, onClose, commit }: { root: Root; id: 
         <div className={form.actions}>
           <button type="button" className={form.primary} onClick={save}>
             บันทึก
+          </button>
+          <button type="button" className={form.cancel} onClick={onClose}>
+            ยกเลิก
+          </button>
+        </div>
+      </div>
+    </Sheet>
+  );
+}
+
+/** "ลบยานี้" (owner request 1 ธ.ค. 2569): for a medicine added by mistake. Deleting cannot be undone; a medicine no longer taken should be stopped instead. */
+function DeleteSheet({ name, personName, onClose, onConfirm }: { name: string; personName: string; onClose: () => void; onConfirm: () => string | null }) {
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <Sheet title="ลบยานี้?" subtitle={`${name} · ยาของ ${personName}`} onClose={onClose}>
+      <div className={form.body}>
+        <p className={styles.sub}>
+          <WarningIcon /> ใช้เมื่อเพิ่มยาผิด ลบแล้วกู้คืนไม่ได้ ประวัติการใช้ยานี้จะหายไปด้วย ถ้าแค่ไม่กินแล้ว ให้กด "หยุดยานี้" แทน
+        </p>
+        {error && (
+          <p className={form.error} role="alert">
+            {error}
+          </p>
+        )}
+        <div className={form.actions}>
+          <button type="button" className={form.danger} onClick={() => setError(onConfirm())}>
+            ยืนยันลบยา
           </button>
           <button type="button" className={form.cancel} onClick={onClose}>
             ยกเลิก

@@ -108,7 +108,7 @@ describe('A. a line for a medicine the owner picked', () => {
   it('uses the 11.1 start unit: a remembered price, else the medicine own unit', () => {
     const r = copy();
     expect(manual(r, 'm1')).toMatchObject({ sellUnit: 'แผง', perSellUnit: 10 }); // newest remembered price (pr1, today)
-    expect(manual(r, 'm2')).toMatchObject({ sellUnit: 'แคปซูล', perSellUnit: 1 });
+    expect(manual(r, 'm2')).toMatchObject({ sellUnit: 'กล่อง', perSellUnit: 30 }); // no price: the box of the pack (owner request 1 ธ.ค. 2569)
   });
   it('cream / drops start in the tube / bottle, a liquid in a bottle of its pack', () => {
     const r = copy();

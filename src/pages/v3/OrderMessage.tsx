@@ -58,6 +58,20 @@ export interface OrderMessageProps {
   initial?: { sheet?: 'recipient' | 'incomplete' };
 }
 
+const MESSAGE_TEXT_ID = 'order-message-text';
+
+/** "ดูข้อความสั่งยา": brings the message text to the middle of the screen, puts the focus on it and gives it a short blue frame, so
+ * something is seen even when the card is already on screen (owner report 1 ธ.ค. 2569: "กดแล้วไม่เกิดอะไรขึ้น"). */
+export function showOrderMessage(): void {
+  const el = document.getElementById(MESSAGE_TEXT_ID);
+  if (!el) return;
+  el.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+  el.focus({ preventScroll: true });
+  el.classList.remove(styles.previewFlash ?? '');
+  void el.offsetWidth; // restart the frame when pressed again
+  el.classList.add(styles.previewFlash ?? '');
+}
+
 /** Puts the text on the clipboard; false when the browser refuses or has no clipboard. */
 export async function copyText(text: string): Promise<boolean> {
   try {
@@ -129,7 +143,7 @@ export function OrderMessage({ items, recipient, mode, shop, onSaveRecipient, sh
         </div>
       )}
 
-      <pre className={empty ? `${styles.preview} ${styles.previewEmpty}` : styles.preview} tabIndex={0} aria-label="ตัวอย่างข้อความ">
+      <pre id={MESSAGE_TEXT_ID} className={empty ? `${styles.preview} ${styles.previewEmpty}` : styles.preview} tabIndex={0} aria-label="ตัวอย่างข้อความ">
         {empty ? 'ติ๊กยาที่ต้องการสั่ง แล้วข้อความจะขึ้นที่นี่' : text}
       </pre>
 

@@ -25,7 +25,7 @@ import { OrderBook } from './OrderBook';
 import { OrderHistory, type CancelOutcome } from './OrderHistory';
 import { ReceiveScreen, type AddItem } from './OrderReceive';
 import { OrderCompare, type PriceOutcome } from './OrderCompare';
-import { OrderMessage, type PickedShop, type SaveOutcome } from './OrderMessage';
+import { OrderMessage, showOrderMessage, type PickedShop, type SaveOutcome } from './OrderMessage';
 import { AddItemSheet, UnitSheet, type AddTab } from './OrderSheets';
 import styles from './OrderV3.module.css';
 
@@ -207,7 +207,7 @@ export function OrderView({ root: first, today, demo, initial, persist, newId = 
     return { ok: true };
   };
   const bookProps = pickedShop ? { onSent: () => setSheet({ kind: 'book' }), onBook: () => setSheet({ kind: 'book' }) } : {};
-  const showMessage = (): void => document.getElementById('order-message')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+  const showMessage = showOrderMessage;
 
   /** "สั่งซ้ำ": adds the lines of an old order to the list that is there (nothing is removed, a medicine already in the list stays as it is),
    * clears the chosen shop (the price is the remembered one of the shop chosen next), saves nothing, and goes back to the list. */

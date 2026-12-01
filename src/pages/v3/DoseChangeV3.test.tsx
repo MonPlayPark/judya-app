@@ -367,3 +367,30 @@ describe('save', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('เปลี่ยนวิธีกิน');
   });
 });
+
+describe('"แก้วิธีกินที่ใส่ผิด" (?fix=1, owner request 1 ธ.ค. 2569)', () => {
+  const liveFix = (id: string) => {
+    const store = memoryStore();
+    saveRoot(medsDemoRoot('dose'), store);
+    window.location.hash = `#/n/meds/${id}/dose?fix=1`;
+    render(<DoseChangeV3Route id={id} store={store} getToday={() => '2026-10-28'} />);
+    return store;
+  };
+  it('own title, no reason card; saving changes only the schedule: no history event, stock untouched', () => {
+    const store = liveFix('a4');
+    const before = stored(store);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('แก้วิธีกินที่ใส่ผิด');
+    expect(screen.queryByText('เหตุผลที่ปรับ')).toBeNull();
+    expect(screen.getByText(/การแก้นี้ไม่ลงในประวัติการใช้ยา/)).toBeInTheDocument();
+    press('เพิ่มจำนวน เช้า');
+    press('บันทึกการเปลี่ยนแปลง');
+    const after = stored(store);
+    expect(after.events).toEqual(before.events);
+    const a = after.assignments.find((x) => x.id === 'a4')!;
+    const old = before.assignments.find((x) => x.id === 'a4')!;
+    expect(a.stock).toEqual(old.stock);
+    expect(a.schedule).not.toEqual(old.schedule);
+    expect(rootSchema.safeParse(after).success).toBe(true);
+    expect(takeFlash()).toBe('แก้วิธีกินแล้ว');
+  });
+});

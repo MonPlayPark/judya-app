@@ -2,6 +2,13 @@
 
 Read `CLAUDE.md` and `docs/BRIEF.md` first. Update this file at the end of every session.
 
+## Owner fixes (1 ธ.ค. 2569)
+
+Branch `ccr-c11a5276-czeucv`. Five fixes the owner asked for: "แก้วิธีกินที่ใส่ผิด" (no history), "ลบยานี้", order start unit from the pack (แผง / กล่อง / ขวด), address in the message before a shop is chosen, "ดูข้อความสั่งยา" now shows the text with a blue frame. Details and own decisions: DECISIONS "Owner fixes 1 ธ.ค. 2569". Tests 1522, build pass, `check:overflow` 3810 checks 0 problems.
+
+Waiting for the owner: OK that a medicine already on an order cannot be deleted (use "หยุดยานี้")?
+Test links: `#/n/meds/a4?demo=normal&sheet=edit`, `#/n/meds/a4/dose?demo=normal&fix=1`, `#/n/order?demo=normal&recipient=full`.
+
 ## Overnight run (17–18 พ.ย. 2569) — result
 
 Branch `ccr-8042e3bc-tjkpxx`, draft PR #40, built on top of PR #39 (`m4-pr11-order`). Merge #39 first, then change #40's base to `main`. The owner chose: merge #39 themselves; use the recommended answer for every open plan decision (d1–d6, saved on the plan page). The locked M4 canvas is https://claude.ai/artifact/N6CgtbBFWHYjvGtntz81dt (75 boards). BRIEF still links the older M2 canvas; do not use that one for M4.

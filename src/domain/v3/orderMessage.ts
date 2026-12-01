@@ -6,7 +6,7 @@
 //   1) <name> <strength> <qty> <sell unit> <pack size>
 //   2) ...
 //
-//   ส่ง <address>            (delivery, only when there is an address)  /  มารับเองค่ะ   (pick-up)
+//   ส่ง <address>            (delivery or no shop yet, only when there is an address)  /  มารับเองค่ะ   (pick-up)
 //
 //   <recipient name> <phone>  (only when there is a name or a phone)
 //
@@ -92,12 +92,13 @@ export function messageItems(root: Pick<Root, 'medications' | 'houseItems'>, lin
 }
 
 /** The whole message. No items = '' (nothing to send). */
-/** `mode` null = no shop chosen yet: no delivery / pick-up line (the recipient's name and phone stay). */
+/** `mode` null = no shop chosen yet: the address line is shown like delivery when there is one; pick-up shows "มารับเองค่ะ" instead. */
 export function buildOrderMessage(items: readonly MessageItem[], mode: OrderMode | null, recipient: Recipient): string {
   if (items.length === 0) return '';
   const blocks: string[] = [MESSAGE_HEADER, items.map((it, i) => `${i + 1}) ${itemText(it)}`).join('\n')];
   if (mode === 'pickup') blocks.push(PICKUP_LINE);
-  else if (mode === 'delivery') {
+  else {
+    // delivery, or no shop chosen yet: the address the owner typed goes in (owner request, 1 ธ.ค. 2569: it was left out before a shop was picked)
     const address = oneLine(recipient.address);
     if (address !== '') blocks.push(`${DELIVERY_PREFIX} ${address}`);
   }
