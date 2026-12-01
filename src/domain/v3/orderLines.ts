@@ -56,12 +56,20 @@ const ceilUnits = (n: number): number => Math.ceil(n - 1e-9);
 export const sellUnitsFor = (need: number, perSellUnit: number): number => (need <= 0 ? 0 : Math.max(ceilUnits(need / perSellUnit), 1));
 
 /** Without a remembered price: cream / drops start in the tube / bottle (not the dose word 'ครั้ง'), a liquid in a bottle when the pack says how
- * many ml it holds; everything else in the medicine's own unit with 1 in each. (M4 PR 11.2: the 11.1 start used the dose word for cream and drops.) */
+ * many ml it holds, pills in their strip / box / bottle and sachets in their box when the pack says how many; everything else in the
+ * medicine's own unit with 1 in each. (M4 PR 11.2: the 11.1 start used the dose word for cream and drops.) */
 function startingUnitOf(root: Root, m: Medication): { sellUnit: string; perSellUnit: number } {
   const p = latestPriceAnyShop(root.prices, { kind: 'med', medicationId: m.id });
   if (p) return { sellUnit: p.sellUnit, perSellUnit: p.perSellUnit ?? 1 };
   if (m.kind === 'cream' || m.kind === 'drops') return { sellUnit: m.kind === 'cream' ? 'หลอด' : 'ขวด', perSellUnit: 1 };
   if (m.kind === 'liquid' && m.pack.type === 'container' && m.pack.unit === 'ml') return { sellUnit: 'ขวด', perSellUnit: m.pack.amount };
+  // pills and sachets start in the pack the owner typed (owner request, 1 ธ.ค. 2569: a strip medicine was offered in เม็ด)
+  if (m.kind === 'tablet' || m.kind === 'capsule') {
+    if (m.pack.type === 'strip') return { sellUnit: 'แผง', perSellUnit: m.pack.perStrip };
+    if (m.pack.type === 'box') return { sellUnit: 'กล่อง', perSellUnit: m.pack.strips * m.pack.perStrip };
+    if (m.pack.type === 'bottle') return { sellUnit: 'ขวด', perSellUnit: m.pack.perBottle };
+  }
+  if (m.kind === 'sachet' && m.pack.type === 'sachetBox') return { sellUnit: 'กล่อง', perSellUnit: m.pack.sachets };
   return { sellUnit: unitWord(m), perSellUnit: 1 };
 }
 
