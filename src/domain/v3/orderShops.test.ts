@@ -58,7 +58,7 @@ describe('mode, fee line and money text', () => {
     expect(buildOrderMessage(items, modeOfShop(r.shops[0]), who)).toContain('ส่ง บ้านเลขที่ 99');
     expect(buildOrderMessage(items, modeOfShop(r.shops[1]), who)).toContain('มารับเองค่ะ');
     const none = buildOrderMessage(items, modeOfShop(undefined), who);
-    expect(none).not.toContain('ส่ง บ้าน');
+    expect(none).toContain('ส่ง บ้านเลขที่ 99'); // no shop yet: the typed address still goes in (owner request 1 ธ.ค. 2569)
     expect(none).not.toContain('มารับเอง');
     expect(none.endsWith('คุณสมมติ 081-000-0000')).toBe(true);
   });

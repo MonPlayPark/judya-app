@@ -48,10 +48,11 @@ describe('the recipient bar and the message', () => {
     demo('normal', '&recipient=full');
     expect(screen.getByText(`${DEMO_RECIPIENT.name} · ${DEMO_RECIPIENT.phone}`)).toBeInTheDocument();
   });
-  it('no shop chosen: the message has the header, numbered lines, no delivery / pick-up line, and the recipient name and phone', () => {
+  it('no shop chosen: the message has the header, numbered lines, the typed address (no pick-up line), and the recipient name and phone', () => {
     demo('normal', '&recipient=full');
     expect(preview().startsWith('สั่งยาค่ะ\n\n1) ')).toBe(true);
-    expect(preview()).not.toContain('ส่ง ');
+    expect(preview()).toContain('\n\nส่ง บ้านเลขที่ 99'); // no shop yet: the typed address goes in (owner request 1 ธ.ค. 2569)
+    expect(preview()).not.toContain('มารับเอง');
     expect(preview()).not.toContain('มารับเอง');
     expect(preview().endsWith(`${DEMO_RECIPIENT.name} ${DEMO_RECIPIENT.phone}`)).toBe(true);
   });
@@ -265,7 +266,7 @@ describe('real data: the recipient is saved through saveRoot, nothing else is', 
     press('บันทึกแล้วส่ง');
     await waitFor(() => expect(writeText).toHaveBeenCalled());
     expect(writeText.mock.calls[0]![0]).toContain('\n\nคุณสมมติ 081-000-0000'); // no shop chosen: no delivery line
-    expect(writeText.mock.calls[0]![0]).not.toContain('ส่ง บ้าน');
+    expect(writeText.mock.calls[0]![0]).toContain('ส่ง บ้านเลขที่ 99 ซอยตัวอย่าง');
     const after = JSON.parse(store.data[STORAGE_KEY]!);
     expect(after.settings).toEqual({ ...before.settings, recipientAddress: 'บ้านเลขที่ 99 ซอยตัวอย่าง', recipientName: 'คุณสมมติ', recipientPhone: '081-000-0000' });
     expect({ ...after, settings: before.settings }).toEqual(before); // every table, orders included, is as it was

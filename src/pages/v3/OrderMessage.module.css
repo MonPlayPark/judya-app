@@ -284,3 +284,26 @@
   font-weight: var(--weight-semibold);
   cursor: pointer;
 }
+
+/* "ดูข้อความสั่งยา" (owner: the button seemed to do nothing when the card was already on screen): a short blue frame on the text */
+.previewFlash {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+  animation: previewFlash 1.6s ease-out forwards;
+}
+
+@keyframes previewFlash {
+  0%,
+  70% {
+    outline-color: var(--color-primary);
+  }
+  100% {
+    outline-color: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .previewFlash {
+    animation: none;
+  }
+}
