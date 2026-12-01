@@ -312,3 +312,15 @@ export function applyDoseChange(
   };
   return rootSchema.safeParse(next).success ? { ok: true, root: next } : fail(SAVE_FAILED_TEXT);
 }
+
+/** "แก้วิธีกินที่ใส่ผิด" (owner request, 1 ธ.ค. 2569): the schedule was typed wrongly from the start. Only the assignment's schedule is
+ * replaced: no MedEvent (so it is not in the history), and the stock is NOT recounted, so the days left are worked out again as if the
+ * right schedule had been there from the day the stock was counted. Same limits as applyDoseChange (active, meal schedules). */
+export function applyScheduleFix(root: Root, assignmentId: string, newSchedule: Schedule): DoseResult {
+  const a = root.assignments.find((x) => x.id === assignmentId);
+  if (!a) return fail('ไม่พบยานี้');
+  if (a.status !== 'active') return fail('ยานี้หยุดไปแล้ว เปลี่ยนวิธีกินไม่ได้');
+  if (a.schedule.kind !== 'meal' || newSchedule.kind !== 'meal') return fail('ยานี้กินทุก N ชั่วโมง ยังเปลี่ยนวิธีกินไม่ได้');
+  const next: Root = { ...root, assignments: root.assignments.map((x) => (x.id === assignmentId ? { ...x, schedule: newSchedule } : x)) };
+  return rootSchema.safeParse(next).success ? { ok: true, root: next } : fail(SAVE_FAILED_TEXT);
+}

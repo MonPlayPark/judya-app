@@ -479,3 +479,32 @@ describe('stop for an allergy: link to the allergy page (M4 PR 10)', () => {
     expect(screen.queryByRole('link', { name: /บันทึกในหัวข้อการแพ้ยาของ/ })).toBeNull();
   });
 });
+
+describe('fix a wrong schedule and delete a medicine (owner request 1 ธ.ค. 2569)', () => {
+  it('the edit sheet links to "แก้วิธีกินที่ใส่ผิด" (?fix=1) and has "ลบยานี้"', () => {
+    demo('a4', 'normal');
+    fireEvent.click(screen.getByRole('button', { name: 'แก้ไขยานี้' }));
+    const d = dialog();
+    expect(within(d).getByRole('link', { name: /แก้วิธีกินที่ใส่ผิด/ })).toHaveAttribute('href', '#/n/meds/a4/dose?demo=normal&fix=1');
+    fireEvent.click(within(d).getByRole('button', { name: 'ลบยานี้' }));
+    expect(within(dialog()).getByRole('heading', { name: 'ลบยานี้?' })).toBeInTheDocument();
+    press('ยกเลิก');
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+  it('confirm deletes it from judya.v3 (only that medicine) and goes back to the list', () => {
+    const root = medsDemoRoot('normal');
+    root.orders = [];
+    const store = memoryStore();
+    saveRoot(root, store);
+    window.location.hash = '#/n/meds/a4';
+    render(<MedDetailV3Route id="a4" store={store} getToday={() => '2026-10-28'} />);
+    fireEvent.click(screen.getByRole('button', { name: 'แก้ไขยานี้' }));
+    press('ลบยานี้');
+    press('ยืนยันลบยา');
+    const res = loadRoot(store);
+    if (res.status !== 'ok') throw new Error('not ok');
+    expect(res.root.assignments.some((a) => a.id === 'a4')).toBe(false);
+    expect(res.root.assignments).toHaveLength(root.assignments.length - 1);
+    expect(window.location.hash).toBe('#/n/meds');
+  });
+});

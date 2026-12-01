@@ -74,3 +74,35 @@ export function resumeMedication(
   const event: MedEvent = { id: newId(), assignmentId, type: 'resume', reason: input.reason, effectiveOn: today, at: nowIso, ...(input.reason === 'อื่น ๆ' ? note : {}) };
   return change(root, assignmentId, 'stopped', event);
 }
+
+// ---------- delete a medicine that was added by mistake (owner request, 1 ธ.ค. 2569) ----------
+
+export type DeleteResult = { ok: true; root: Root } | { ok: false; error: 'missing' | 'in_order' | 'invalid' };
+
+export const DELETE_ERROR_TEXT: Record<Exclude<DeleteResult, { ok: true }>['error'], string> = {
+  missing: 'ไม่พบยานี้',
+  in_order: 'ยานี้อยู่ในใบสั่งยาแล้ว ลบไม่ได้ ถ้าไม่กินแล้วให้กด "หยุดยานี้" แทน',
+  invalid: 'ข้อมูลไม่ถูกต้อง ลบไม่ได้ ลองใหม่อีกครั้ง',
+};
+
+/** Is this person's medicine on any order (any status)? Such a medicine cannot be deleted: the order would point to nothing. */
+export const isOnOrder = (root: Pick<Root, 'orders'>, assignmentId: string): boolean =>
+  root.orders.some((o) => o.lines.some((l) => l.source.kind === 'med' && l.source.shares.some((s) => s.assignmentId === assignmentId)));
+
+/** Deletes one person's medicine for good: the assignment and its history events. When nobody else uses the same medicine, the
+ * medicine row and its remembered prices go too. Refused when the medicine is on an order. All or nothing (checked with rootSchema). */
+export function deleteMedication(root: Root, assignmentId: string): DeleteResult {
+  const a = root.assignments.find((x) => x.id === assignmentId);
+  if (!a) return { ok: false, error: 'missing' };
+  if (isOnOrder(root, assignmentId)) return { ok: false, error: 'in_order' };
+  const assignments = root.assignments.filter((x) => x.id !== assignmentId);
+  const lastUser = !assignments.some((x) => x.medicationId === a.medicationId);
+  const next: Root = {
+    ...root,
+    assignments,
+    events: root.events.filter((e) => e.assignmentId !== assignmentId),
+    medications: lastUser ? root.medications.filter((m) => m.id !== a.medicationId) : root.medications,
+    prices: lastUser ? root.prices.filter((p) => !(p.item.kind === 'med' && p.item.medicationId === a.medicationId)) : root.prices,
+  };
+  return rootSchema.safeParse(next).success ? { ok: true, root: next } : { ok: false, error: 'invalid' };
+}
