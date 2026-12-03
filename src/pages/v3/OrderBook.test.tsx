@@ -11,6 +11,7 @@ import * as storage from '../../domain/v3/storage';
 import { STORAGE_KEY, type KeyValueStore } from '../../domain/v3/storage';
 import { OrderView } from './OrderV3';
 import { OrderV3Route } from './OrderPage';
+import { PICK_SHOP_TEXT } from './OrderMessage';
 
 const memoryStore = (): KeyValueStore & { data: Record<string, string> } => {
   const data: Record<string, string> = {};
@@ -59,10 +60,12 @@ describe('when the sheet opens', () => {
     fireEvent.click(book);
     expect(screen.getByRole('dialog', { name: 'สั่งแล้วใช่ไหม' })).toBeInTheDocument();
   });
-  it('not when no shop is chosen: copy and LINE still work as before, the book button is not there', async () => {
+  it('not when no shop is chosen: copy and LINE still work as before, the book button says to pick a shop first', async () => {
     const open = vi.spyOn(window, 'open').mockImplementation(() => null);
     demoPage('shops=three&recipient=full');
-    expect(screen.queryByRole('button', { name: 'บันทึกว่าสั่งแล้ว' })).toBeNull();
+    expect(screen.getByText(PICK_SHOP_TEXT)).toBeInTheDocument();
+    press('บันทึกว่าสั่งแล้ว');
+    expect(screen.queryByRole('dialog')).toBeNull();
     press('คัดลอกข้อความ');
     await waitFor(() => expect(navigator.clipboard.writeText).toHaveBeenCalledTimes(1));
     press('เปิด LINE');

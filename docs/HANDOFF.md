@@ -431,3 +431,6 @@ No UI in this PR, so nothing to test on the phone. Just open the app and see tha
 - Component tests mock `virtual:pwa-register` (see `src/App.test.tsx`). Screen tests drive `<App />` through jsdom `localStorage`.
 - Do not touch other localStorage keys: v3 code uses `judya.v3` and `judya.v3.prev` only (plus the font-size key of `prefs/fontSize.ts`).
 - Spec and plan: `docs/M4-GAP.md` (gap table, v3 schema, PR plan, owner questions Q1–Q14).
+
+## 3 ธ.ค. 2569
+- Order page: with no shop chosen, "บันทึกว่าสั่งแล้ว" now shows with a note to pick a shop first and takes you to the shop comparison (was hidden). Tests 1522 pass, build passes. Same PR #42.
