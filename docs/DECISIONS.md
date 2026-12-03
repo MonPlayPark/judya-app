@@ -1314,3 +1314,6 @@ Decided on my own (please check):
 3. **Order start unit** (no remembered price): tablet / capsule start in แผง (strip pack), กล่อง (box pack: strips × per strip), ขวด (bottle); sachets in กล่อง. No pack → the medicine unit as before. A remembered price still wins.
 4. **Address in the message**: shown for a delivery shop **and when no shop is chosen yet**; a pick-up shop still shows "มารับเองค่ะ" instead.
 5. **ดูข้อความสั่งยา**: cause — it scrolled to the card, which is often already on screen (page at the bottom), so nothing moved. Now it centres the message text, puts the focus on it and shows a short blue frame (no animation with reduced motion).
+
+### Owner fix 3 ธ.ค. 2569 — saving an order with no shop chosen
+- The owner ticked medicines but could not save the order: "บันทึกว่าสั่งแล้ว" only appeared once a shop was chosen, with no hint. Now, with no shop chosen, the message card says to pick a shop first (`PICK_SHOP_TEXT`), and the button scrolls to the shop comparison. An order still needs a shop (unchanged data rule).

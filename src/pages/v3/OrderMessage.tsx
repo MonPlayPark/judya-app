@@ -83,6 +83,16 @@ export async function copyText(text: string): Promise<boolean> {
   }
 }
 
+/** Saving an order needs the shop it went to; with none chosen the page says so (owner fix 3 ธ.ค. 2569: the save button seemed missing). */
+export const PICK_SHOP_TEXT = 'จะบันทึกว่าสั่งแล้ว ต้องเลือกร้านที่สั่งก่อน ในหัวข้อเทียบราคาร้านด้านบน';
+
+/** Brings the shop comparison into view (no shop chosen yet). */
+function goToShops(showToast: (t: string) => void): void {
+  const el = document.getElementById('order-compare-title');
+  el?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+  showToast('เลือกร้านที่สั่งก่อน');
+}
+
 export function OrderMessage({ items, recipient, mode, shop, onSaveRecipient, showToast, onSent, onBook, initial }: OrderMessageProps) {
   const [sheet, setSheet] = useState<OpenSheet>(() => {
     if (initial?.sheet === 'recipient') return { kind: 'edit' };
@@ -174,6 +184,20 @@ export function OrderMessage({ items, recipient, mode, shop, onSaveRecipient, sh
             บันทึกว่าสั่งแล้ว
           </button>
         </div>
+      )}
+
+      {!shop && !empty && (
+        <>
+          <p className={styles.warn} role="note">
+            <WarningIcon />
+            {PICK_SHOP_TEXT}
+          </p>
+          <div className={styles.actions}>
+            <button type="button" className={styles.call} onClick={() => goToShops(showToast)}>
+              บันทึกว่าสั่งแล้ว
+            </button>
+          </div>
+        </>
       )}
 
       {sheet?.kind === 'edit' && (
