@@ -439,3 +439,4 @@ No UI in this PR, so nothing to test on the phone. Just open the app and see tha
 - Order flow: named tabs replace the clock icon; waiting-order card with direct "รับของแล้ว" on the order page; Home card for waiting orders; clearer toast after booking. See DECISIONS "Owner fix 4 ธ.ค. 2569". Tests 1526 pass, build passes, check:overflow 0 problems.
 - Then: badge "สั่งแล้ว รอรับ" links to receiving; refill sheets warn (with a link) when the medicine is on a waiting order. Tests 1529 pass.
 - Then: "วันที่สั่ง" on booking and "วันที่ได้ยา" on receiving (`pickDay.ts`, `receiveOrder` `receivedOn`). Tests 1536 pass, build and check:overflow pass. All on PR #45.
+- Monthly spending card on the order history (`spending.ts`). See DECISIONS "monthly medicine spending". Tests 1542 pass.
