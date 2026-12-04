@@ -686,3 +686,10 @@
   line-height: calc(20px * var(--fs));
   color: var(--color-ink-muted);
 }
+
+/* ---------- orders waiting for medicine (owner fix 4 ธ.ค. 2569) ---------- */
+.waitingCard { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 12px 14px; border: 2px solid var(--color-primary); color: var(--color-primary-ink); text-decoration: none; }
+.waitingCard > svg { flex: none; }
+.waitingText { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.waitingTitle { font-size: calc(16px * var(--fs)); line-height: calc(22px * var(--fs)); font-weight: var(--weight-semibold); color: var(--color-navy); }
+.waitingSub { font-size: calc(14px * var(--fs)); line-height: calc(20px * var(--fs)); color: var(--color-ink-muted); }

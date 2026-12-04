@@ -1317,3 +1317,11 @@ Decided on my own (please check):
 
 ### Owner fix 3 ธ.ค. 2569 — saving an order with no shop chosen
 - The owner ticked medicines but could not save the order: "บันทึกว่าสั่งแล้ว" only appeared once a shop was chosen, with no hint. Now, with no shop chosen, the message card says to pick a shop first (`PICK_SHOP_TEXT`), and the button scrolls to the shop comparison. An order still needs a shop (unchanged data rule).
+
+### Owner fix 4 ธ.ค. 2569 — finding the waiting orders (receiving adds stock)
+- The owner could not find the order history (an unlabeled clock icon) and thought "บันทึกว่าสั่งแล้ว" had added stock. Stock still goes up only on receiving (unchanged rule); what changed is how easy receiving is to find:
+  - The clock icon is replaced by two named tabs on the order page: "สั่งยา" and "ใบสั่งและประวัติ" (with "รอรับ N" when orders wait).
+  - A "รอรับของ N ใบ" card sits on top of the order list; each waiting order has its own "รับของแล้ว" / "รับของที่เหลือ" button straight to the receiving screen.
+  - Home shows "มียารอรับ N ใบสั่ง" under today's medicines: one order opens its receiving screen, more open the history.
+  - The toast after booking now names the next step (`BOOKED_TOAST`).
+- Not done yet (owner may ask): the "สั่งแล้ว รอรับ" badge as a link; a warning when "เติมสต็อก" is used on a medicine that is on a waiting order (double counting).

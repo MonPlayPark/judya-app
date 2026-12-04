@@ -154,3 +154,11 @@ export const REORDER_TOAST = 'คัดลอกรายการมาแล�
 
 /** The floating message after "สั่งซ้ำ". */
 export const reorderMessage = (r: Pick<ReorderResult, 'skipped'>): string => (r.skipped > 0 ? `${REORDER_TOAST} · ข้าม ${r.skipped} รายการที่ไม่มีในรายการยาแล้ว` : REORDER_TOAST);
+
+/** Orders still waiting for medicine (nothing or part received), newest first: the ones to receive, shown on Home and on the order page. */
+export function waitingOrders(root: Pick<Root, 'orders'>): Order[] {
+  return root.orders.filter((o) => o.status === 'waiting' || o.status === 'partial').sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+/** What the order page says after "สั่งแล้ว": stock goes up only on receiving, so it names the next step. */
+export const BOOKED_TOAST = 'บันทึกใบสั่งแล้ว ได้ยาเมื่อไรกด "รับของแล้ว" สต็อกจะเพิ่มให้';
