@@ -1,6 +1,7 @@
 // The v3 medicine detail screen (M4 PR 5b): one page, no tabs, no bottom menu. What to show comes from
 // `buildMedDetail` (src/domain/v3/medDetail.ts); MedDetailPage owns the data, the clock and saving. Stop / resume /
 // refill / open a tube change a copy of the data and hand it to `persist`; if saving fails the screen keeps the old data.
+import { OnOrderNote } from './OnOrderNote';
 import { useEffect, useMemo, useState } from 'react';
 import { BackIcon, ChevronRightIcon, InfoIcon, PlayIcon, StopIcon, WarningIcon } from '../../components/icons';
 import { KindIcon } from '../../components/v3/KindIcon';
@@ -475,6 +476,7 @@ function RefillSheet({ root, id, medName, today, onClose, commit }: { root: Root
   return (
     <Sheet title="เติมสต็อก" subtitle={`${medName} · ใส่จำนวนที่ซื้อเพิ่ม`} onClose={onClose}>
       <div className={form.body}>
+        <OnOrderNote root={root} source={{ kind: 'med', medicationId: m.id }} />
         <div className={form.fields}>
           {fields.map((f, i) => (
             <span key={f.key} className={styles.fieldWrap}>

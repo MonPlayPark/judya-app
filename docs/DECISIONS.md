@@ -1324,4 +1324,11 @@ Decided on my own (please check):
   - A "รอรับของ N ใบ" card sits on top of the order list; each waiting order has its own "รับของแล้ว" / "รับของที่เหลือ" button straight to the receiving screen.
   - Home shows "มียารอรับ N ใบสั่ง" under today's medicines: one order opens its receiving screen, more open the history.
   - The toast after booking now names the next step (`BOOKED_TOAST`).
-- Not done yet (owner may ask): the "สั่งแล้ว รอรับ" badge as a link; a warning when "เติมสต็อก" is used on a medicine that is on a waiting order (double counting).
+- Also done (same day): the "สั่งแล้ว รอรับ" badge is a link to receiving that order (`waitingOrderFor`); the "เติมสต็อก" sheets (medicine and house item) show `OnOrderNote` when the medicine is on a waiting order: a warning about counting twice and a link to receive from the order. Refilling by hand still works (bought elsewhere).
+
+### Owner fix 4 ธ.ค. 2569 — picking the order day and the day the medicine came
+- The owner ordered on one day and entered it in the app two days later. Now:
+  - "สั่งแล้วใช่ไหม" has "วันที่สั่ง" (empty = today; no future day; at most 60 days back, `pickDay.ts`). An earlier day is saved as noon Bangkok time.
+  - The receiving screen has "วันที่ได้ยา". `receiveOrder(..., receivedOn)` adds the stock on that day (countedOn = that day), so the days after are used up by the normal count. It is never before the day the stock was last counted.
+  - A receipt day before the order's day moves the order to that day (the order was entered late).
+- Why it matters: when the old stock had run out before the late entry, adding today would overstate the stock.

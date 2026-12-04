@@ -8,7 +8,7 @@ import { V3Nav } from '../../components/v3/V3Nav';
 import type { IsoDate } from '../../domain/calc';
 import { label } from '../../domain/v3/medsList';
 import { REASON_LABEL, qtyText, stepLine } from '../../domain/v3/orderDraft';
-import { buildOrderLines, clearOnOrder, markOnOrder, type DraftLine, type DraftReason } from '../../domain/v3/orderLines';
+import { buildOrderLines, clearOnOrder, markOnOrder, waitingOrderFor, type DraftLine, type DraftReason } from '../../domain/v3/orderLines';
 import { compareShops } from '../../domain/v3/orderCompare';
 import { messageItems, type Recipient } from '../../domain/v3/orderMessage';
 import { baht, compareLinesOf, feeLine, modeOfShop, saveShopPrices } from '../../domain/v3/orderShops';
@@ -140,6 +140,12 @@ export function OrderView({ root: first, today, demo, initial, persist, newId = 
   const recipient = demo ? demoRecipient : recipientOf(root);
   const ticked = useMemo(() => lines.filter((l) => l.ticked).length, [lines]);
   const waiting = useMemo(() => waitingOrders(root), [root]);
+  /** The badge "สั่งแล้ว รอรับ" links to receiving the open order that waits for this medicine. */
+  const receiveHrefOf = (l: DraftLine): string | undefined => {
+    if (!l.onOrder || l.source.kind === 'free') return undefined;
+    const o = waitingOrderFor(root, l.source);
+    return o ? orderHash(query, 'receive', o.id) : undefined;
+  };
   const goReceive = (id: string): void => {
     window.location.hash = orderHash(query, 'receive', id);
   };
@@ -352,6 +358,7 @@ export function OrderView({ root: first, today, demo, initial, persist, newId = 
                   onTick={(on) => update(l.key, (x) => ({ ...x, ticked: on }))}
                   onStep={(d) => update(l.key, (x) => stepLine(x, d))}
                   onUnit={() => setSheet({ kind: 'unit', key: l.key })}
+                  receiveHref={receiveHrefOf(l)}
                 />
               ))}
             </ul>
@@ -464,7 +471,9 @@ function LineRow({
   onTick,
   onStep,
   onUnit,
+  receiveHref,
 }: {
+  receiveHref?: string | undefined;
   line: DraftLine;
   title: string;
   kind: MedKind | null;
@@ -490,12 +499,6 @@ function LineRow({
         <Icon />
         {REASON_LABEL[line.reason]}
       </span>
-      {line.onOrder && (
-        <span className={`${styles.reason} ${styles.reason_typed}`}>
-          <ClockIcon />
-          สั่งแล้ว รอรับ
-        </span>
-      )}
       {q.note && <span className={styles.note}>{q.note}</span>}
     </>
   );
@@ -523,6 +526,19 @@ function LineRow({
           <PlusIcon />
         </button>
       </div>
+      {line.onOrder && (receiveHref ? (
+        <a className={`${styles.reason} ${styles.reason_typed} ${styles.onOrderLink}`} href={receiveHref} aria-label={`สั่งแล้ว รอรับ ${title} ได้ยาแล้วกดรับของ`}>
+          <ClockIcon />
+          <span>สั่งแล้ว รอรับ</span>
+          <span>· ได้ยาแล้วกดรับของ</span>
+          <ChevronRightIcon />
+        </a>
+      ) : (
+        <span className={`${styles.reason} ${styles.reason_typed} ${styles.onOrderLink}`}>
+          <ClockIcon />
+          สั่งแล้ว รอรับ
+        </span>
+      ))}
     </li>
   );
 }

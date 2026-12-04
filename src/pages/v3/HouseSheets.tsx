@@ -1,5 +1,6 @@
 // The two bottom sheets of a house medicine on the v3 medicine list (M4 PR 5b): details, and refill.
 // House items have no pack size, so a refill is one number in the item's own unit. No MedEvent is made.
+import { OnOrderNote } from './OnOrderNote';
 import { useState } from 'react';
 import { KindIcon } from '../../components/v3/KindIcon';
 import { PriceCard } from '../../components/v3/PriceCard';
@@ -105,6 +106,7 @@ export function HouseRefillSheet({
   return (
     <Sheet title="เติมสต็อก" subtitle={`${item.name} · ใส่จำนวนที่ซื้อเพิ่ม`} onClose={onClose}>
       <div className={form.body}>
+        <OnOrderNote root={root} source={{ kind: 'house', houseItemId: item.id }} />
         <div className={form.fields}>
           <NumberField unit={item.stock.unit} value={text} onChange={setText} />
         </div>

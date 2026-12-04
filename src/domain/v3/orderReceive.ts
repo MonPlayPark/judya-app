@@ -5,6 +5,7 @@
 import type { IsoDate } from '../calc';
 import { SMALL_UNIT } from './addMedicine';
 import { defaultNewId } from './medActions';
+import { bangkokDay } from './orderHistory';
 import { upsertPrice, type PriceItem } from './prices';
 import { mergeExpiry, refillStock, type RefillAmount } from './stock';
 import { rootSchema, type Assignment, type Medication, type Order, type OrderLine, type Root } from './schema';
@@ -131,16 +132,26 @@ export function stockGainOf(root: Root, l: OrderLine, got: number): StockGain {
 
 /** Records an order's received amounts and raises the stock of the medicines in it. See the header for the rules.
  * `newId` makes the id of a remembered price that is new (the page passes the real one; a dry run may pass a made-up counter). */
-export function receiveOrder(root: Root, orderId: string, received: readonly ReceiveInput[], today: IsoDate, nowIso: string, newId: () => string = defaultNewId): ReceiveResult {
+export function receiveOrder(
+  root: Root,
+  orderId: string,
+  received: readonly ReceiveInput[],
+  today: IsoDate,
+  nowIso: string,
+  newId: () => string = defaultNewId,
+  receivedOn?: IsoDate,
+): ReceiveResult {
   try {
-    return receive(root, orderId, received, today, nowIso, newId);
+    return receive(root, orderId, received, today, nowIso, newId, receivedOn ?? today);
   } catch (e) {
     if (e instanceof ReceiveError) return fail(e.message);
     throw e;
   }
 }
 
-function receive(root: Root, orderId: string, received: readonly ReceiveInput[], today: IsoDate, nowIso: string, newId: () => string): ReceiveResult {
+/** `receivedOn` (owner fix 4 ธ.ค. 2569): the day the medicine really came; the stock is counted from that day, but never before the day the stock
+ * was last counted (a count made after the delivery already holds it). */
+function receive(root: Root, orderId: string, received: readonly ReceiveInput[], today: IsoDate, nowIso: string, newId: () => string, receivedOn: IsoDate): ReceiveResult {
   const order = root.orders.find((o) => o.id === orderId);
   if (!order) return fail('ไม่พบใบสั่งนี้');
   if (order.status !== 'waiting' && order.status !== 'partial') return fail('รับของได้เฉพาะใบสั่งที่ยังรอรับของหรือรับบางส่วน');
@@ -237,7 +248,9 @@ function receive(root: Root, orderId: string, received: readonly ReceiveInput[],
         return;
       }
       const cur = assignments.get(a.id)!;
-      const res = refillStock(cur, m, root.events, today, amountOf(kind, n), input?.expiry);
+      const counted = cur.stock && 'countedOn' in cur.stock ? cur.stock.countedOn : undefined;
+      const day = counted !== undefined && counted > receivedOn ? counted : receivedOn;
+      const res = refillStock(cur, m, root.events, day, amountOf(kind, n), input?.expiry);
       if (!res.ok) throw new ReceiveError(res.error);
       if (cur.stock === null) summary.startedCount.push(personName(a, a.id));
       assignments.set(a.id, res.assignment);
@@ -246,7 +259,10 @@ function receive(root: Root, orderId: string, received: readonly ReceiveInput[],
   });
 
   const allDone = lines.every((l) => l.leftover === 'dropped' || isComplete(l));
-  const nextOrder: Order = allDone ? { ...order, lines, status: 'received', closedAt: nowIso } : { ...order, lines, status: 'partial' };
+  // received before the day the order was entered: the order was really made by then, so it moves to that day (an order entered late)
+  const placed = bangkokDay(order.createdAt);
+  const dated: Order = placed !== null && receivedOn < placed ? { ...order, createdAt: `${receivedOn}T12:00:00+07:00` } : order;
+  const nextOrder: Order = allDone ? { ...dated, lines, status: 'received', closedAt: nowIso } : { ...dated, lines, status: 'partial' };
   const nextRoot: Root = {
     ...root,
     assignments: root.assignments.map((a) => assignments.get(a.id) ?? a),

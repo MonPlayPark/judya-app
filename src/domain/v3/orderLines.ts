@@ -4,7 +4,7 @@
 import type { IsoDate } from '../calc';
 import { unitWord } from './home';
 import { latestPriceAnyShop } from './prices';
-import { MED_KINDS, STRENGTH_UNITS, type Assignment, type HouseItem, type MedKind, type Medication, type OrderShare, type OrderSource, type Root, type Strength } from './schema';
+import { MED_KINDS, STRENGTH_UNITS, type Assignment, type HouseItem, type MedKind, type Medication, type Order, type OrderShare, type OrderSource, type Root, type Strength } from './schema';
 import { houseStatus, isLowStock, stockNow, targetDoses, tubeLevel } from './stock';
 
 const byName = (a: { name: string }, b: { name: string }): number => a.name.localeCompare(b.name, 'th');
@@ -260,20 +260,25 @@ export function makeFreeLine(
 
 // ---------- medicines already on an open order (M4 PR 11.3b-2b) ----------
 
-/** True when `order` still waits for this medicine: status `waiting` / `partial`, the line is not fully received and its rest is not dropped. */
-function waitsFor(root: Pick<Root, 'orders'>, source: Exclude<OrderSource, { kind: 'free' }>): boolean {
-  return root.orders.some(
-    (o) =>
-      (o.status === 'waiting' || o.status === 'partial') &&
-      o.lines.some(
-        (ol) =>
-          ol.leftover !== 'dropped' &&
-          ol.qtyReceived < ol.qtyOrdered &&
-          ((source.kind === 'med' && ol.source.kind === 'med' && ol.source.medicationId === source.medicationId) ||
-            (source.kind === 'house' && ol.source.kind === 'house' && ol.source.houseItemId === source.houseItemId)),
-      ),
-  );
+/** The newest open order (`waiting` / `partial`) that still waits for this medicine: the line is not fully received and its rest is not dropped. */
+export type WaitKey = { kind: 'med'; medicationId: string } | { kind: 'house'; houseItemId: string };
+export function waitingOrderFor(root: Pick<Root, 'orders'>, source: WaitKey): Order | undefined {
+  return root.orders
+    .filter(
+      (o) =>
+        (o.status === 'waiting' || o.status === 'partial') &&
+        o.lines.some(
+          (ol) =>
+            ol.leftover !== 'dropped' &&
+            ol.qtyReceived < ol.qtyOrdered &&
+            ((source.kind === 'med' && ol.source.kind === 'med' && ol.source.medicationId === source.medicationId) ||
+              (source.kind === 'house' && ol.source.kind === 'house' && ol.source.houseItemId === source.houseItemId)),
+        ),
+    )
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
 }
+
+const waitsFor = (root: Pick<Root, 'orders'>, source: Exclude<OrderSource, { kind: 'free' }>): boolean => waitingOrderFor(root, source) !== undefined;
 
 /** Lines whose medicine is still on an open order get `onOrder`. `untick` (the suggested list) also starts them UNticked; a medicine the owner
  * added by hand keeps its tick. Typed (`free`) lines are never matched. Without an open order the lines come back unchanged. Kept apart from

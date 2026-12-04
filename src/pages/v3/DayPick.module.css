@@ -1,0 +1,5 @@
+.box { display: flex; flex-direction: column; gap: 6px; margin: 0 0 12px; padding: 12px; border-radius: var(--radius-card); background: var(--color-surface); box-shadow: var(--elevation-1); }
+.label { margin: 0; font-size: calc(15px * var(--fs)); line-height: calc(22px * var(--fs)); font-weight: var(--weight-semibold); color: var(--color-navy); }
+.hint { margin: 0; font-size: calc(14px * var(--fs)); line-height: calc(20px * var(--fs)); color: var(--color-ink-muted); }
+.error { display: flex; align-items: flex-start; gap: 6px; margin: 0; font-size: calc(14px * var(--fs)); line-height: calc(20px * var(--fs)); font-weight: var(--weight-semibold); color: var(--color-error-ink); }
+.error svg { flex: none; }
