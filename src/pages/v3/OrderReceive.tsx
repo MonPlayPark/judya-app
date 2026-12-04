@@ -10,6 +10,8 @@ import { sheetStyles } from '../../components/v3/sheetParts';
 import type { IsoDate } from '../../domain/calc';
 import { SMALL_UNIT } from '../../domain/v3/addMedicine';
 import { orderDateText, orderLineName, orderTotal } from '../../domain/v3/orderHistory';
+import { pickDayProblem } from '../../domain/v3/pickDay';
+import { DayPick } from './DayPick';
 import { receiveOrder, stockGainOf, type ReceiveInput } from '../../domain/v3/orderReceive';
 import { baht, parsePriceText } from '../../domain/v3/orderShops';
 import { latestPrice, type PriceItem } from '../../domain/v3/prices';
@@ -112,6 +114,9 @@ export function ReceiveScreen({ root, order, today, nowIso, newId, demo, barHost
   const [expiry, setExpiry] = useState<Record<number, string>>({});
   const [add, setAdd] = useState<Record<number, boolean>>({});
   const [message, setMessage] = useState<string | null>(null);
+  const [gotDay, setGotDay] = useState('');
+  const dayProblem = pickDayProblem(gotDay, today);
+  const receivedOn: IsoDate = gotDay === '' || dayProblem ? today : gotDay;
 
   const shop = root.shops.find((s) => s.id === order.shopId);
   const delivers = shop ? shop.delivery.kind === 'deliver' : order.shippingFee !== undefined;
@@ -145,7 +150,7 @@ export function ReceiveScreen({ root, order, today, nowIso, newId, demo, barHost
   const nothing = lineState.every((s) => s.now <= 0) && !lineState.some((s) => s.drop);
 
   let dryCount = 0;
-  const dry = receiveOrder(root, order.id, inputs, today, nowIso(), () => `dry${(dryCount += 1)}`);
+  const dry = receiveOrder(root, order.id, inputs, today, nowIso(), () => `dry${(dryCount += 1)}`, receivedOn);
 
   const step = (i: number, delta: 1 | -1): void => {
     setGot((cur) => ({ ...cur, [i]: round4(Math.max((cur[i] ?? 0) + delta, 0)) }));
@@ -157,7 +162,11 @@ export function ReceiveScreen({ root, order, today, nowIso, newId, demo, barHost
       setMessage('ราคาต้องเป็นตัวเลข ตรวจช่องราคาที่ขึ้นสีแดงอีกครั้ง');
       return;
     }
-    const made = receiveOrder(root, order.id, inputs, today, nowIso(), newId);
+    if (dayProblem) {
+      setMessage(dayProblem);
+      return;
+    }
+    const made = receiveOrder(root, order.id, inputs, today, nowIso(), newId, receivedOn);
     if (!made.ok) {
       setMessage(made.error);
       return;
@@ -214,6 +223,8 @@ export function ReceiveScreen({ root, order, today, nowIso, newId, demo, barHost
         </div>
         <p className={styles.delivery}>{delivers ? 'ส่งถึงบ้าน' : 'รับเองที่ร้าน'}</p>
       </section>
+
+      <DayPick label="วันที่ได้ยา" hint="ถ้าได้ยามาก่อนวันนี้ เลือกวันที่ได้จริง สต็อกจะนับจากวันนั้น" value={gotDay} onChange={setGotDay} problem={dayProblem} />
 
       <h2 className={styles.h2}>รายการยา ({rows.length} รายการ)</h2>
 

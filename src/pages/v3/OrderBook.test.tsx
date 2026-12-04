@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('virtual:pwa-register', () => ({ registerSW: () => async () => {} }));
 
 import { DEMO_TODAY } from '../../domain/v3/homeDemo';
+import { addDays } from '../../domain/calc';
 import { DEMO_RECIPIENT, orderDemoRoot, withDemoShops, withDemoWaitingOrder } from '../../domain/v3/orderDemo';
 import { withRecipient } from '../../domain/v3/recipient';
 import { rootSchema, type Root } from '../../domain/v3/schema';
@@ -157,6 +158,20 @@ describe('the sheet', () => {
     expect(window.location.hash).toBe('#/n/order?shop=s1');
     expect(screen.getAllByRole('checkbox')).toHaveLength(unticked);
     expect(unticked).toBeLessThan(total);
+  });
+  it('วันที่สั่ง: an earlier day is saved as the order date; a future day is refused (owner fix 4 ธ.ค. 2569)', () => {
+    const store = memoryStore();
+    live(store, 'shop=s1');
+    press('บันทึกว่าสั่งแล้ว');
+    const day = inSheet().getByLabelText('วันที่สั่ง', { selector: 'input' });
+    fireEvent.change(day, { target: { value: addDays(DEMO_TODAY, 1) } });
+    fireEvent.click(inSheet().getByRole('button', { name: 'สั่งแล้ว' }));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(inSheet().getAllByText('เลือกวันในอนาคตไม่ได้').length).toBeGreaterThan(0);
+    fireEvent.change(day, { target: { value: addDays(DEMO_TODAY, -2) } });
+    fireEvent.click(inSheet().getByRole('button', { name: 'สั่งแล้ว' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(stored(store).orders.at(-1)?.createdAt).toBe(`${addDays(DEMO_TODAY, -2)}T12:00:00+07:00`);
   });
   it('after saving, nothing is ticked, so "ดูข้อความสั่งยา" is faded and the bar says 0 รายการ', () => {
     const store = memoryStore();

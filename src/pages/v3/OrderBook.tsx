@@ -2,6 +2,8 @@
 // (the same figures as the comparison card), and for the lines this shop has no price for it asks for the price the shop charged (optional).
 // "สั่งแล้ว" hands ONE new root (order + prices typed here) to the page, which writes it with one saveRoot. "ยังไม่ได้สั่ง" (or X, or the
 // curtain) closes without saving anything; whatever was typed is dropped.
+import { isoOfDay, pickDayProblem } from '../../domain/v3/pickDay';
+import { DayPick } from './DayPick';
 import { useState } from 'react';
 import { InfoIcon, WarningIcon } from '../../components/icons';
 import { Sheet } from '../../components/v3/Sheet';
@@ -41,6 +43,8 @@ export function OrderBook({ root, lines, shop, includeShipping, today, nowIso, n
   const [typed, setTyped] = useState<Record<string, string>>({});
   const [errors, setErrors] = useState<Record<string, 'invalid_price'>>({});
   const [message, setMessage] = useState<string | null>(null);
+  const [day, setDay] = useState('');
+  const dayProblem = pickDayProblem(day, today);
 
   const ticked = lines.filter((l) => l.ticked && l.qtyOrdered > 0);
   const row = compareShops(compareLinesOf(ticked), [shop], root.prices, includeShipping).rows[0];
@@ -57,7 +61,11 @@ export function OrderBook({ root, lines, shop, includeShipping, today, nowIso, n
   };
 
   const confirm = (): void => {
-    const placed = placeOrder(root, lines, shop, includeShipping, typed, { today, iso: nowIso() }, newId);
+    if (dayProblem) {
+      setMessage(dayProblem);
+      return;
+    }
+    const placed = placeOrder(root, lines, shop, includeShipping, typed, { today: day === '' ? today : day, iso: isoOfDay(day, today, nowIso()) }, newId);
     if (!placed.ok) {
       setErrors(placed.errors);
       setMessage(placed.error === 'invalid_price' ? null : PLACE_ERROR_TEXT[placed.error]);
@@ -81,6 +89,8 @@ export function OrderBook({ root, lines, shop, includeShipping, today, nowIso, n
           </p>
         )}
       </div>
+
+      <DayPick label="วันที่สั่ง" hint="ถ้าสั่งไว้ก่อนวันนี้ เลือกวันที่สั่งจริงได้" value={day} onChange={setDay} problem={dayProblem} />
 
       {missing.length > 0 && (
         <section className={styles.prices} aria-labelledby="book-prices-title">

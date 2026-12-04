@@ -477,3 +477,32 @@ describe('11.5c: stockGainOf (the stock line on a card)', () => {
     expect(stockGainOf(stopped, line(med('m1', [['a1', 20]])), 2)).toEqual({ counted: false });
   });
 });
+
+describe('received on an earlier day (owner fix 4 ธ.ค. 2569)', () => {
+  const early = (): Root => {
+    const r = world([order([line(med('mn', [['an', 30]]), { qtyOrdered: 30, sellUnit: 'เม็ด', perSellUnit: 1 })])]);
+    // 4 pills counted on the 20th, 1 a day: out on the 24th if nothing came
+    return { ...r, assignments: r.assignments.map((a) => (a.id === 'an' ? { ...a, stock: { kind: 'count' as const, strips: 0, loose: 4, countedOn: '2026-10-20' } } : a)) };
+  };
+  it('the stock is counted from the day the medicine came, not from today', () => {
+    const r = receiveOrder(early(), 'ox', [got(0, 30)], TODAY, NOW, undefined, '2026-10-22');
+    if (!r.ok) throw new Error(r.error);
+    // on the 22nd: 4 - 2 = 2 left, + 30 = 32, counted that day (the days after are used up by the normal count)
+    expect(asg(r.root, 'an').stock).toEqual({ kind: 'count', strips: 0, loose: 32, countedOn: '2026-10-22' });
+  });
+  it('without a day it is today, as before (ran out on the 24th, so 0 + 30)', () => {
+    const r = receiveOrder(early(), 'ox', [got(0, 30)], TODAY, NOW);
+    if (!r.ok) throw new Error(r.error);
+    expect(asg(r.root, 'an').stock).toEqual({ kind: 'count', strips: 0, loose: 30, countedOn: TODAY });
+  });
+  it('an order entered after it came moves back to the day it came', () => {
+    const r = receiveOrder(early(), 'ox', [got(0, 30)], TODAY, NOW, undefined, '2026-10-22');
+    if (!r.ok) throw new Error(r.error);
+    expect(ord(r.root).createdAt).toBe('2026-10-22T12:00:00+07:00');
+  });
+  it('a count made after the delivery day is kept as the start (never counted before it)', () => {
+    const r = receiveOrder(world([order([line(med('mn', [['an', 30]]), { qtyOrdered: 30, sellUnit: 'เม็ด', perSellUnit: 1 })])]), 'ox', [got(0, 30)], TODAY, NOW, undefined, '2026-10-22');
+    if (!r.ok) throw new Error(r.error);
+    expect(asg(r.root, 'an').stock).toEqual({ kind: 'count', strips: 0, loose: 34, countedOn: TODAY });
+  });
+});
