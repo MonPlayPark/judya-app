@@ -10,6 +10,7 @@ import { baht } from '../../domain/v3/orderShops';
 import type { Order, Root } from '../../domain/v3/schema';
 import { iconUrl } from '../../visual';
 import { STATUS_LABEL } from '../../domain/v3/orderHistory';
+import { SpendSummary } from './SpendSummary';
 import styles from './OrderHistory.module.css';
 
 const STATUS_ICON: Record<Order['status'], () => JSX.Element> = { waiting: ClockIcon, partial: WarningIcon, received: CheckCircleIcon, cancelled: XCircleIcon };
@@ -51,6 +52,7 @@ export function OrderHistory({ root, onReceive, addAsk, onCloseAddAsk, onAgain, 
   };
   return (
     <>
+      <SpendSummary root={root} />
       <div className={styles.filters} role="group" aria-label="กรองใบสั่ง">
         {HISTORY_FILTERS.map((f) => (
           <button key={f} type="button" className={styles.pill} aria-pressed={filter === f} onClick={() => setFilter(f)}>

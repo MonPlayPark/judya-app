@@ -502,7 +502,7 @@ describe('history (M4 PR 11.4)', () => {
 
   it('filter: starts at all (4 cards, newest first, with the cancelled one); waiting = waiting + partial; received; pills say which is pressed', () => {
     demo('normal', HIST);
-    const names = () => screen.getAllByRole('heading', { level: 2 }).map((h) => h.closest('li')?.textContent ?? '');
+    const names = () => screen.getAllByRole('heading', { level: 2 }).filter((h) => h.closest('li') !== null).map((h) => h.closest('li')?.textContent ?? ''); // the cards (not the spending summary)
     expect(screen.getByRole('button', { name: 'ทั้งหมด' })).toHaveAttribute('aria-pressed', 'true');
     expect(names()).toHaveLength(4);
     const dates = ['28 ต.ค. 2569', '20 ต.ค. 2569', '12 ต.ค. 2569', '5 ต.ค. 2569'];
@@ -712,5 +712,16 @@ describe('history (M4 PR 11.4)', () => {
     const page = readFileSync(resolve(__dirname, 'OrderV3.module.css'), 'utf8');
     expect(page).toMatch(/\.dock\s*\{[^}]*position:\s*sticky/);
     expect(page).not.toMatch(/bottom:\s*calc\(72px/);
+  });
+});
+
+describe('ค่ายารายเดือน on the history (owner request 4 ธ.ค. 2569)', () => {
+  it('shows the month, the total and a row per person; arrows move between months', () => {
+    window.location.hash = '#/n/order?demo=normal&orders=history&screen=history';
+    render(<OrderV3Route getToday={() => DEMO_TODAY} />);
+    const card = screen.getByRole('region', { name: 'ค่ายารายเดือน' });
+    expect(within(card).getByText(/^(มกราคม|กุมภาพันธ์|มีนาคม|เมษายน|พฤษภาคม|มิถุนายน|กรกฎาคม|สิงหาคม|กันยายน|ตุลาคม|พฤศจิกายน|ธันวาคม) \d{4}$/)).toBeInTheDocument();
+    expect(within(card).getByText(/^฿/, { selector: 'p' })).toBeInTheDocument();
+    expect(within(card).getByRole('button', { name: 'เดือนถัดไป' })).toBeDisabled();
   });
 });

@@ -1332,3 +1332,12 @@ Decided on my own (please check):
   - The receiving screen has "วันที่ได้ยา". `receiveOrder(..., receivedOn)` adds the stock on that day (countedOn = that day), so the days after are used up by the normal count. It is never before the day the stock was last counted.
   - A receipt day before the order's day moves the order to that day (the order was entered late).
 - Why it matters: when the old stock had run out before the late entry, adding today would overstate the stock.
+
+### Owner request 4 ธ.ค. 2569 — monthly medicine spending
+- "ค่ายารายเดือน" card on top of "ใบสั่งและประวัติ" (`spending.ts`, `SpendSummary.tsx`). Month arrows; total; a row per person (tap = the medicines and amounts), then "ยาใช้ร่วมกันและอื่น ๆ", then "ค่าส่ง".
+- Rules chosen (owner may change):
+  - Only what came counts: received × unit price of received / partial orders.
+  - The month is the order day.
+  - A medicine for several people is split by their share.
+  - House items and typed medicines are shared.
+  - Lines without a price are not added; the card says how many.
