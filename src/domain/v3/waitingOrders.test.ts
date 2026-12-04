@@ -22,3 +22,16 @@ describe('orders waiting for medicine (owner fix 4 ธ.ค. 2569)', () => {
     expect(waitingOrders(done)).toEqual([]);
   });
 });
+
+describe('waitingOrderFor (the badge link and the refill note)', () => {
+  it('finds the open order of a medicine on it, and nothing once it is received', async () => {
+    const { waitingOrderFor } = await import('./orderLines');
+    const root = withDemoWaitingOrder(orderDemoRoot('normal'));
+    const o = waitingOrders(root)[0]!;
+    const line = o.lines.find((l) => l.source.kind === 'med')!;
+    const key = line.source.kind === 'med' ? { kind: 'med' as const, medicationId: line.source.medicationId } : null;
+    expect(waitingOrderFor(root, key!)?.id).toBe(o.id);
+    const done = { ...root, orders: root.orders.map((x) => ({ ...x, status: 'received' as const })) };
+    expect(waitingOrderFor(done, key!)).toBeUndefined();
+  });
+});

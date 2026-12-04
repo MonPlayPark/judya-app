@@ -437,4 +437,4 @@ No UI in this PR, so nothing to test on the phone. Just open the app and see tha
 
 ## 4 ธ.ค. 2569
 - Order flow: named tabs replace the clock icon; waiting-order card with direct "รับของแล้ว" on the order page; Home card for waiting orders; clearer toast after booking. See DECISIONS "Owner fix 4 ธ.ค. 2569". Tests 1526 pass, build passes, check:overflow 0 problems.
-- Next candidates: badge "สั่งแล้ว รอรับ" as a link; warn on manual refill of a medicine that is on a waiting order.
+- Then: badge "สั่งแล้ว รอรับ" links to receiving; refill sheets warn (with a link) when the medicine is on a waiting order. Tests 1529 pass.

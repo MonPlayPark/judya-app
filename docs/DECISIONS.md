@@ -1324,4 +1324,4 @@ Decided on my own (please check):
   - A "รอรับของ N ใบ" card sits on top of the order list; each waiting order has its own "รับของแล้ว" / "รับของที่เหลือ" button straight to the receiving screen.
   - Home shows "มียารอรับ N ใบสั่ง" under today's medicines: one order opens its receiving screen, more open the history.
   - The toast after booking now names the next step (`BOOKED_TOAST`).
-- Not done yet (owner may ask): the "สั่งแล้ว รอรับ" badge as a link; a warning when "เติมสต็อก" is used on a medicine that is on a waiting order (double counting).
+- Also done (same day): the "สั่งแล้ว รอรับ" badge is a link to receiving that order (`waitingOrderFor`); the "เติมสต็อก" sheets (medicine and house item) show `OnOrderNote` when the medicine is on a waiting order: a warning about counting twice and a link to receive from the order. Refilling by hand still works (bought elsewhere).

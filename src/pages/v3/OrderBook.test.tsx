@@ -227,7 +227,9 @@ describe('the badge "สั่งแล้ว รอรับ"', () => {
     demoPage('orders=waiting');
     const badge = screen.getByText('สั่งแล้ว รอรับ');
     const row = badge.closest('li') as HTMLElement;
-    expect(badge.querySelector('svg')).not.toBeNull();
+    expect(badge.parentElement?.querySelector('svg')).not.toBeNull();
+    // the badge is a link to receiving that order (owner fix 4 ธ.ค. 2569)
+    expect(badge.closest('a')?.getAttribute('href')).toMatch(/screen=receive&order=/);
     const box = within(row).getByRole('checkbox');
     expect(box).not.toBeChecked();
     fireEvent.click(box);
