@@ -1,6 +1,7 @@
 // Pure logic of the v3 Home screen (M4 PR 4): today's doses per member, things that need care, the greeting, the
 // warning banner, the empty states. No UI, no storage, no clock: `today` is always passed in (Thai date).
 // Stock and expiry rules are NOT written here; they come from stock.ts, stockText.ts, backup.ts and calc.ts.
+import { waitingOrders } from './orderHistory';
 import { diffDays, expiryStatus, type IsoDate } from '../calc';
 import { backupBanner, bangkokDate } from './backup';
 import { dosesOn } from './schedule';
@@ -363,6 +364,8 @@ export interface HomeModel {
   care: CareItem[];
   careShown: CareItem[];
   careMore: number;
+  /** Orders still waiting for medicine (owner fix 4 ธ.ค. 2569): Home says so, so receiving (which adds stock) is not missed. */
+  waiting: { count: number; firstOrderId: string | null };
 }
 
 /** Everything the Home screen shows, for one moment. `selectedId` is the member picked by the user; an unknown or
@@ -391,5 +394,12 @@ export function buildHome(root: Root, today: IsoDate, selectedId?: string | null
     care,
     careShown: care.slice(0, CARE_ROWS_SHOWN),
     careMore: Math.max(care.length - CARE_ROWS_SHOWN, 0),
+    waiting: waitingInfo(root),
   };
+}
+
+/** How many orders still wait for medicine, and the newest one (Home opens its receiving screen when it is the only one). */
+function waitingInfo(root: Root): HomeModel['waiting'] {
+  const list = waitingOrders(root);
+  return { count: list.length, firstOrderId: list[0]?.id ?? null };
 }

@@ -19,9 +19,10 @@ import type { ShopInput } from '../../domain/shop';
 import { recipientOf, withRecipient } from '../../domain/v3/recipient';
 import type { MedKind, Root } from '../../domain/v3/schema';
 import { useRoute } from '../../router';
-import { cancelOrder, reorderLines, reorderMessage } from '../../domain/v3/orderHistory';
+import { BOOKED_TOAST, cancelOrder, reorderLines, reorderMessage, waitingOrders } from '../../domain/v3/orderHistory';
 import { dropRest } from '../../domain/v3/orderReceive';
 import { OrderBook } from './OrderBook';
+import { OrderWaiting } from './OrderWaiting';
 import { OrderHistory, type CancelOutcome } from './OrderHistory';
 import { ReceiveScreen, type AddItem } from './OrderReceive';
 import { OrderCompare, type PriceOutcome } from './OrderCompare';
@@ -138,6 +139,10 @@ export function OrderView({ root: first, today, demo, initial, persist, newId = 
   const [demoRecipient, setDemoRecipient] = useState<Recipient>(() => (demo ? (initial?.recipient ?? {}) : {}));
   const recipient = demo ? demoRecipient : recipientOf(root);
   const ticked = useMemo(() => lines.filter((l) => l.ticked).length, [lines]);
+  const waiting = useMemo(() => waitingOrders(root), [root]);
+  const goReceive = (id: string): void => {
+    window.location.hash = orderHash(query, 'receive', id);
+  };
 
   /** Saves the recipient: the page takes the new root only when the write worked (a demo keeps it in memory, no storage). */
   const saveRecipient = (r: Recipient): SaveOutcome => {
@@ -203,7 +208,7 @@ export function OrderView({ root: first, today, demo, initial, persist, newId = 
     if (!res.ok) return res;
     setLines((all) => all.filter((l) => !(l.ticked && l.qtyOrdered > 0))); // the lines that were booked leave the list; unticked ones stay
     setSheet(null);
-    showToast('บันทึกใบสั่งแล้ว');
+    showToast(BOOKED_TOAST);
     return { ok: true };
   };
   const bookProps = pickedShop ? { onSent: () => setSheet({ kind: 'book' }), onBook: () => setSheet({ kind: 'book' }) } : {};
@@ -282,20 +287,25 @@ export function OrderView({ root: first, today, demo, initial, persist, newId = 
         </a>
         <span className={styles.cart}>{view === 'history' ? <ClockIcon /> : <CartGlyph />}</span>
         <h1 className={styles.title}>{view === 'receive' ? 'รับของแล้ว' : view === 'history' ? 'ประวัติการสั่งยา' : 'สั่งซื้อยา'}</h1>
-        {view === 'order' && (
-          <a className={`${styles.round} ${styles.historyButton}`} href={orderHash(query, 'history')} aria-label="ประวัติการสั่งซื้อ">
-            <ClockIcon />
-          </a>
-        )}
       </header>
+
+      {view !== 'receive' && (
+        <nav className={styles.tabs} aria-label="หน้าสั่งยา">
+          <a className={styles.tab} href={orderHash(query, 'order')} aria-current={view === 'order' ? 'page' : undefined}>
+            สั่งยา
+          </a>
+          <a className={styles.tab} href={orderHash(query, 'history')} aria-current={view === 'history' ? 'page' : undefined}>
+            ใบสั่งและประวัติ
+            {waiting.length > 0 && <span className={styles.tabCount}>รอรับ {waiting.length}</span>}
+          </a>
+        </nav>
+      )}
 
       {view === 'history' && (
         <main className={styles.body}>
           <OrderHistory
             root={root}
-            onReceive={(id) => {
-              window.location.hash = orderHash(query, 'receive', id);
-            }}
+            onReceive={goReceive}
             addAsk={addAsk}
             onCloseAddAsk={() => setAddAsk(null)}
             onAgain={again}
@@ -321,6 +331,7 @@ export function OrderView({ root: first, today, demo, initial, persist, newId = 
       )}
 
       {view === 'order' && <main className={styles.body}>
+        <OrderWaiting orders={waiting} onReceive={goReceive} />
         <section className={styles.card} aria-labelledby="order-list-title">
           <h2 id="order-list-title" className={styles.cardTitle}>
             รายการที่จะสั่ง

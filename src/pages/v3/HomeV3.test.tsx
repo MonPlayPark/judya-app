@@ -106,7 +106,7 @@ describe('no "ตารางยา" and no dead controls', () => {
     expect(hrefs.slice(-4)).toEqual(['#/n', '#/n/meds', '#/n/members', '#/n/settings']); // PR 9: the Members tab is a link too
     // the other links are the "รายการยา" shortcut and (since PR 6a) the add-member links and (since PR 6b) the add-medicine link, which carry ?demo=
     // and (since PR 6c) the backup reminder, which links to the data page and carries ?demo=
-    expect(hrefs.slice(0, -4).every((h) => h === `#/n/members?demo=${name}` || h === '#/n/meds' || h === '#/n/order' || h === `#/n/settings/data?demo=${name}` || h === `#/n/members/new?demo=${name}` || /^#\/n\/members\/[^/]+\/summary\?demo=/.test(h ?? '') || h === `#/n/meds/new?demo=${name}`)).toBe(true);
+    expect(hrefs.slice(0, -4).every((h) => h === `#/n/members?demo=${name}` || h === '#/n/meds' || h === '#/n/order' || h === `#/n/settings/data?demo=${name}` || h === `#/n/members/new?demo=${name}` || /^#\/n\/members\/[^/]+\/summary\?demo=/.test(h ?? '') || h === `#/n/meds/new?demo=${name}` || /^#\/n\/order\?demo=[^&]+&screen=(receive&order=[^&]+|history)$/.test(h ?? ""))).toBe(true);
     for (const b of Array.from(container.querySelectorAll('button'))) {
       if (b.textContent?.includes('แชร์ให้แพทย์')) {
         expect(b).toBeEnabled(); // PR 15a: opens the member sheet

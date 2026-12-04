@@ -12,6 +12,7 @@ import { STORAGE_KEY, type KeyValueStore } from '../../domain/v3/storage';
 import { OrderView } from './OrderV3';
 import { OrderV3Route } from './OrderPage';
 import { PICK_SHOP_TEXT } from './OrderMessage';
+import { BOOKED_TOAST } from '../../domain/v3/orderHistory';
 
 const memoryStore = (): KeyValueStore & { data: Record<string, string> } => {
   const data: Record<string, string> = {};
@@ -151,7 +152,7 @@ describe('the sheet', () => {
     press('บันทึกว่าสั่งแล้ว');
     fireEvent.click(inSheet().getByRole('button', { name: 'สั่งแล้ว' }));
     expect(screen.queryByRole('dialog')).toBeNull();
-    expect(screen.getByText('บันทึกใบสั่งแล้ว')).toBeInTheDocument();
+    expect(screen.getByText(BOOKED_TOAST)).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'สั่งซื้อยา' })).toBeInTheDocument();
     expect(window.location.hash).toBe('#/n/order?shop=s1');
     expect(screen.getAllByRole('checkbox')).toHaveLength(unticked);
@@ -196,7 +197,7 @@ describe('the sheet', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('บันทึกไม่ได้');
     expect(inSheet().getByLabelText(M8_BOX)).toHaveValue('80');
     expect(store.data[STORAGE_KEY]).toBe(before);
-    expect(screen.queryByText('บันทึกใบสั่งแล้ว')).toBeNull();
+    expect(screen.queryByText(BOOKED_TOAST)).toBeNull();
   });
 });
 
@@ -210,7 +211,7 @@ describe('?demo', () => {
     press('บันทึกว่าสั่งแล้ว');
     fireEvent.change(inSheet().getByLabelText(M8_BOX), { target: { value: '80' } });
     fireEvent.click(inSheet().getByRole('button', { name: 'สั่งแล้ว' }));
-    expect(screen.getByText('บันทึกใบสั่งแล้ว')).toBeInTheDocument();
+    expect(screen.getByText(BOOKED_TOAST)).toBeInTheDocument();
     expect(seen).toHaveLength(1);
     expect(seen[0]?.orders).toHaveLength(1);
     expect(seen[0]?.orders[0]).toMatchObject({ shopName: 'ร้านทดสอบ ค', createdAt: `${DEMO_TODAY}T09:00:00+07:00` });

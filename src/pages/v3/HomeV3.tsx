@@ -87,6 +87,7 @@ export function HomeView({ model, demo, saveError, doctorPeople = [], onPick, on
         {m.state !== 'ready' && <StartCard model={m} addMemberHref={addMemberHref} addMedHref={`#/n/meds/new${linkSuffix}`} />}
         {m.showMembers && <MembersCard model={m} onPick={onPick} addMemberHref={addMemberHref} manageHref={`#/n/members${linkSuffix}`} />}
         {m.showToday && <TodayCard model={m} onToggle={onToggle} />}
+        {m.showToday && m.waiting.count > 0 && <WaitingCard model={m} linkSuffix={linkSuffix} />}
         {m.care.length > 0 && <CareCard model={m} />}
         {m.showTiles && <Shortcuts people={doctorPeople} linkSuffix={linkSuffix} />}
       </main>
@@ -239,6 +240,23 @@ function DoseLine({ row, onToggle }: { row: DoseRow; onToggle: (key: string) => 
         {row.done ? 'จัดแล้ว' : 'รอจัด'}
       </button>
     </div>
+  );
+}
+
+/** Orders still waiting for medicine: one tap to the receiving screen (one order) or to the waiting list (more). */
+function WaitingCard({ model, linkSuffix }: { model: HomeModel; linkSuffix: string }) {
+  const { count, firstOrderId } = model.waiting;
+  const sep = linkSuffix ? `${linkSuffix}&` : '?';
+  const href = count === 1 && firstOrderId ? `#/n/order${sep}screen=receive&order=${firstOrderId}` : `#/n/order${sep}screen=history`;
+  return (
+    <a href={href} className={`${styles.card} ${styles.waitingCard}`}>
+      <img className={styles.orderIcon} src={iconUrl('order')} alt="" />
+      <span className={styles.waitingText}>
+        <span className={styles.waitingTitle}>มียารอรับ {count} ใบสั่ง</span>
+        <span className={styles.waitingSub}>ได้ยาแล้วกดตรงนี้ สต็อกจะเพิ่มให้</span>
+      </span>
+      <ChevronRightIcon />
+    </a>
   );
 }
 

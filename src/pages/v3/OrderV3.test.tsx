@@ -474,9 +474,21 @@ describe('history (M4 PR 11.4)', () => {
     expect(screen.queryByText('ดูข้อความสั่งยา')).not.toBeInTheDocument();
   });
 
-  it('the clock button on the order page is a link to the history (not coming soon) and keeps the demo options', () => {
+  it('the named tab "ใบสั่งและประวัติ" links to the history, keeps the demo options and counts the waiting orders', () => {
     demo('normal', '&orders=history');
-    expect(screen.getByRole('link', { name: 'ประวัติการสั่งซื้อ' })).toHaveAttribute('href', '#/n/order?demo=normal&orders=history&screen=history');
+    const tab = screen.getByRole('link', { name: /^ใบสั่งและประวัติ/ });
+    expect(tab).toHaveAttribute('href', '#/n/order?demo=normal&orders=history&screen=history');
+    expect(tab).toHaveTextContent(/รอรับ \d/);
+    expect(screen.getByRole('link', { name: 'สั่งยา' })).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('the waiting orders sit on top of the order list, each with a button straight to receiving', () => {
+    demo('normal', '&orders=history');
+    const card = screen.getByRole('region', { name: /^รอรับของ/ });
+    const buttons = within(card).getAllByRole('button', { name: /^รับของแล้ว ใบสั่งจาก/ });
+    expect(buttons.length).toBeGreaterThan(0);
+    fireEvent.click(buttons[0]!);
+    expect(window.location.hash).toContain('screen=receive&order=');
   });
 
   it('the ticked lines survive going to the history and back', () => {
