@@ -305,6 +305,7 @@ function Shortcuts({ people, linkSuffix }: { people: readonly DoctorPerson[]; li
       <OrderTile />
       <DoctorTile people={people} linkSuffix={linkSuffix} />
       <MedsTile />
+      <FeedTile />
     </div>
   );
 }
@@ -377,11 +378,24 @@ function OrderTile() {
 /** A shortcut with a page: a real link to the medicine list: a real link to the medicine list (same card look, no "coming soon" badge). */
 function MedsTile() {
   return (
-    <a href="#/n/meds" className={`${styles.tile} ${styles.tileWide} ${styles.tileLink}`}>
+    <a href="#/n/meds" className={`${styles.tile} ${styles.tileLink}`}>
       <img className={styles.tileIcon} src={iconUrl('nav-medicines')} alt="" />
       <span className={styles.tileText}>
         <span className={styles.tileTitle}>รายการยา</span>
         <span className={styles.tileSub}>ดูและจัดการยา</span>
+      </span>
+    </a>
+  );
+}
+
+/** The tube feeding plan (#/n/feed). With it the four tiles fill a 2 x 2 grid. */
+function FeedTile() {
+  return (
+    <a href="#/n/feed" className={`${styles.tile} ${styles.tileLink}`}>
+      <img className={styles.tileIcon} src={iconUrl('today-meds')} alt="" />
+      <span className={styles.tileText}>
+        <span className={styles.tileTitle}>ตารางฟีด</span>
+        <span className={styles.tileSub}>ฟีด ดูดเสมหะ พักหัว</span>
       </span>
     </a>
   );
