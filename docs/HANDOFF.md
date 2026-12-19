@@ -2,6 +2,12 @@
 
 Read `CLAUDE.md` and `docs/BRIEF.md` first. Update this file at the end of every session.
 
+## Feeding plan (19 ธ.ค. 2569)
+
+Branch `feed-planner`. New page `#/n/feed` "ตารางฟีดอาหาร" (tile "ตารางฟีด" on Home; the four tiles are now 2 x 2) for a tube-feeding routine: suction before, feed, head raised after, usual times 08:00 12:00 16:00 20:00 (editable). Rules in `src/domain/v3/feedPlan.ts`; data in the optional root field `feedPlan` (old data and backups still load). Tests 1554, build pass. `check:overflow` could not run here (no Chromium in the session); `/n/feed` was added to its list.
+
+Not done yet (owner's next step): an installed Android app that can ring reminders by itself. This page only plans and ticks.
+
 ## Owner fixes (1 ธ.ค. 2569)
 
 Branch `ccr-c11a5276-czeucv`. Five fixes the owner asked for: "แก้วิธีกินที่ใส่ผิด" (no history), "ลบยานี้", order start unit from the pack (แผง / กล่อง / ขวด), address in the message before a shop is chosen, "ดูข้อความสั่งยา" now shows the text with a blue frame. Details and own decisions: DECISIONS "Owner fixes 1 ธ.ค. 2569". Tests 1522, build pass, `check:overflow` 3810 checks 0 problems.

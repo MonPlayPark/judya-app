@@ -1341,3 +1341,11 @@ Decided on my own (please check):
   - A medicine for several people is split by their share.
   - House items and typed medicines are shared.
   - Lines without a price are not added; the card says how many.
+
+## Feeding plan (19 ธ.ค. 2569)
+
+- Owner's routine: suction 30 min before each feed, feed 1 h, head raised 1 h after; feeds 08 12 16 20. All of these are settings.
+- First feed at another time: the others keep their usual distance from it. A late feed pushes the rest.
+- Outing (appointment time, travel minutes, home time): a feed whose steps touch the time away moves earlier so the head-raised hour ends when they leave, if it stays at least the minimum gap (default 4 h) after the previous feed and not before 05:00. Otherwise it waits: suction on arriving home, feed 30 min later. A first feed already started is never moved; the page warns instead.
+- Minimum gap 4 h is Claude's assumption; the owner was asked to check it with the nurse.
+- Only today and the 14 days before are kept. No reminders (the web app cannot ring when closed).

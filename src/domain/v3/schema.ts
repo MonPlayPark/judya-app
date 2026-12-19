@@ -445,6 +445,48 @@ export const settingsSchema = z.object({
 // date -> doseKey -> true
 export const prepLogSchema = z.record(isoDate, z.record(z.string(), z.literal(true)));
 
+// ---------- Feeding plan (tube feeding care routine) ----------
+// One routine for the house. Optional in the root, so data and backups made before it still load.
+
+export const DEFAULT_FEED_SETTINGS = {
+  times: ['08:00', '12:00', '16:00', '20:00'],
+  prepMin: 30, // suction before each feed
+  feedMin: 60,
+  restMin: 60, // head raised after the feed
+  minGapMin: 240, // shortest time from one feed start to the next
+} as const;
+
+export const feedSettingsSchema = z
+  .object({
+    times: z.array(hhmm).min(1).max(8),
+    prepMin: z.number().int().min(0).max(120),
+    feedMin: z.number().int().min(5).max(240),
+    restMin: z.number().int().min(0).max(240),
+    minGapMin: z.number().int().min(60).max(720),
+  })
+  .strict();
+
+export const feedOutingSchema = z
+  .object({ at: hhmm, travelMin: z.number().int().min(0).max(300), backAt: hhmm })
+  .strict();
+
+export const feedDaySchema = z
+  .object({
+    firstStart: hhmm.optional(), // when the first feed really started (or will start)
+    outing: feedOutingSchema.optional(),
+    done: z.record(z.string(), z.literal(true)), // step key -> ticked
+  })
+  .strict();
+
+export const feedPlanSchema = z
+  .object({ settings: feedSettingsSchema, days: z.record(isoDate, feedDaySchema) })
+  .strict();
+
+export type FeedSettings = z.infer<typeof feedSettingsSchema>;
+export type FeedOuting = z.infer<typeof feedOutingSchema>;
+export type FeedDay = z.infer<typeof feedDaySchema>;
+export type FeedPlan = z.infer<typeof feedPlanSchema>;
+
 // ---------- Cross-table checks (M4 PR 3) ----------
 
 type TableName = 'persons' | 'medications' | 'assignments' | 'events' | 'houseItems' | 'shops' | 'prices' | 'orders';
@@ -539,6 +581,7 @@ export const rootSchema = z
     orders: z.array(orderSchema),
     settings: settingsSchema,
     prepLog: prepLogSchema,
+    feedPlan: feedPlanSchema.optional(),
     meta: z.object({
       createdAt: isoDateTime,
       lastBackupAt: isoDateTime.optional(),

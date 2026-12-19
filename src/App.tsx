@@ -4,6 +4,7 @@ import { AddMedV3Route } from './pages/v3/AddMedPage';
 import { DoseChangeV3Route } from './pages/v3/DoseChangePage';
 import { EditMedV3Route } from './pages/v3/EditMedPage';
 import { DataV3Route } from './pages/v3/DataPage';
+import { FeedPlanRoute } from './pages/v3/FeedPlanPage';
 import { HomeV3Route } from './pages/v3/HomeV3Page';
 import { RecoveryContext } from './components/v3/recovery';
 import { MedDetailV3Route } from './pages/v3/MedDetailPage';
@@ -26,6 +27,7 @@ export function App({ getToday }: { getToday?: () => IsoDate }) {
 /** The screen for a route. `/meds/new` is checked before `/meds/:id`, so "new" is never read as an id.
  * An unknown route (an old bookmark, a typo) opens Home. */
 function screen(path: string, getToday: (() => IsoDate) | undefined): ReactNode {
+  if (path === '/n/feed') return <FeedPlanRoute getToday={getToday} />; // tube feeding plan
   if (path === '/n/meds') return <MedsListV3Route getToday={getToday} />;
   if (path === '/n/order') return <OrderV3Route getToday={getToday} />; // test links only until step 11.6 puts a button on Home
   if (path === '/n/shops') return <ShopsV3Route getToday={getToday} />; // M4 PR 14: reached from settings, order and shops

@@ -13,6 +13,7 @@ const SIZES = ['n', 'm', 'l'];
 // like every page, and also for text under the minimum size and tap targets under 44px on v3 pages (route starts with #/n).
 const V3_ROUTES = ['/', '/n', '/no-such-page', '/old', // M4 PR 7b: an unknown or retired route opens Home
    '/n?demo=normal', '/n?demo=alert', '/n?demo=empty0', '/n?demo=empty1', '/n?demo=notoday', '/n?demo=backup',
+  '/n/feed', // tube feeding plan (real data, empty)
   // v3 medicine list (M4 PR 5a): real data (empty), every demo, the house tab and both folded sections open
   '/n/meds', '/n/meds?demo=normal', '/n/meds?demo=normal&open=stopped', '/n/meds?demo=normal&tab=house', '/n/meds?demo=normal&open=deleted',
   '/n/meds?demo=nomember', '/n/meds?demo=nomeds', '/n/meds?demo=nohouse&tab=house',
